@@ -22,7 +22,7 @@ select distinct
   s.user_id,
   'StarRise PayPal Sandbox Test Purchase',
   'Internal $1.00 PayPal sandbox checkout test. Not a real product and never listed for sale.',
-  'other',
+  'Other',
   100,
   'draft'
 from public.paypal_sandbox_orders s
