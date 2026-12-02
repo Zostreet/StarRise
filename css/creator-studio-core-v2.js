@@ -7,11 +7,11 @@
   "use strict";
   const DRUMS = ["Kick", "Snare", "Clap", "Closed hat", "Open hat", "Percussion"];
   const UUID = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
-  function fxDefaults() {return {enabled:false,highpass:20,low:0,mid:0,high:0,compressor:false,threshold:-18,ratio:3,attack:10,release:120,makeup:0,reverb:0,decay:1.5,delay:0,delayTime:.25,feedback:.25,saturation:0};}
+  function fxDefaults() {return {enabled:false,highpass:20,low:0,mid:0,high:0,compressor:false,threshold:-18,ratio:3,attack:10,release:120,makeup:0,knee:6,reverb:0,decay:1.5,delay:0,delayTime:.25,feedback:.25,saturation:0,chorus:0,chorusRate:1.2,chorusDepth:4,width:100,pingpong:false};}
   function normalizeFx(raw) {
     const f=fxDefaults();if(!raw||typeof raw!=="object")return f;
-    f.enabled=raw.enabled===true;f.compressor=raw.compressor===true;
-    for(const [key,min,max] of [["highpass",20,600],["low",-18,18],["mid",-18,18],["high",-18,18],["threshold",-60,0],["ratio",1,20],["attack",1,100],["release",20,1000],["makeup",-12,12],["reverb",0,60],["decay",.2,5],["delay",0,60],["delayTime",.05,1.5],["feedback",0,.75],["saturation",0,100]])f[key]=number(raw[key],min,max,f[key]);
+    f.enabled=raw.enabled===true;f.compressor=raw.compressor===true;f.pingpong=raw.pingpong===true;
+    for(const [key,min,max] of [["highpass",20,600],["low",-18,18],["mid",-18,18],["high",-18,18],["threshold",-60,0],["ratio",1,20],["attack",1,100],["release",20,1000],["makeup",-12,12],["knee",0,30],["reverb",0,60],["decay",.2,5],["delay",0,60],["delayTime",.05,1.5],["feedback",0,.75],["saturation",0,100],["chorus",0,100],["chorusRate",.1,8],["chorusDepth",0,10],["width",0,200]])f[key]=number(raw[key],min,max,f[key]);
     return f;
   }
   const emptyPattern = () => DRUMS.map(() => Array(16).fill(0));
@@ -24,6 +24,10 @@
       put(0,[1,4,9,12]); put(1,[9]); put(2,[9],.55); put(3,[1,3,5,7,9,11,13,14,15,16],.65); put(4,[7,15],.45);
     } else if (name === "house") {
       put(0,[1,5,9,13]); put(2,[5,13],.8); put(3,[3,7,11,15],.7); put(4,[7,15],.4);
+    } else if (name === "lofi") {
+      put(0,[1,8,11]); put(1,[5,13]); put(3,[1,3,5,7,9,11,13,15],.5); put(4,[16],.5); put(5,[4,12],.4);
+    } else if (name === "afrobeats") {
+      put(0,[1,7,11]); put(1,[5,13]); put(3,[1,3,5,7,9,11,13,15],.7); put(5,[2,6,10,14],.6); put(5,[4,12],.5); put(5,[8,16],.55);
     } else if (name !== "blank") {
       put(0,[1,7,9,12]); put(1,[5,13]); put(3,[1,3,5,7,9,11,13,15],.65); put(5,[8,16],.4);
     }

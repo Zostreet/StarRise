@@ -3,7 +3,23 @@
   function curve(amount){const n=4097,out=new Float32Array(n),drive=1+amount/100*12,scale=Math.tanh(drive);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;out[i]=amount?Math.tanh(x*drive)/scale:x;}return out;}
   function impulseChannels(rate,seconds){
     const length=Math.ceil(rate*seconds),channels=[new Float32Array(length),new Float32Array(length)];let seed=918273;
-    for(let c=0;c<2;c++)for(let i=0;i<length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;channels[c][i]=(seed/4294967296*2-1)*Math.pow(1-i/length,3);}
+    const taps=[0,.011,.023,.041,.067];
+    for(let c=0;c<2;c++){
+      let lp=0;
+      for(let i=0;i<length;i++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const t=i/length;
+        const env=Math.exp(-3.5*t)*Math.pow(1-t,4);
+        const x=(seed/4294967296*2-1)*env;
+        const a=.6-.5*t;
+        lp+=(x-lp)*a;
+        channels[c][i]=lp*1.7;
+      }
+      taps.forEach((delay,ti)=>{
+        const at=Math.floor(delay*rate);
+        if(at<length)channels[c][at]+=(ti%2?.35:.45)*(c?.8:1)*(1-ti/taps.length);
+      });
+    }
     return channels;
   }
   function tail(raw){const f=C.normalizeFx(raw);if(!f.enabled)return 0;return Math.max(f.reverb?f.decay:0,f.delay?(f.feedback?Math.min(12,f.delayTime*Math.ceil(Math.log(.001)/Math.log(f.feedback))):f.delayTime):0);}
@@ -16,12 +32,48 @@
     highpass.type="highpass";low.type="lowshelf";low.frequency.value=160;mid.type="peaking";mid.frequency.value=1200;mid.Q.value=.9;high.type="highshelf";high.frequency.value=8000;
     active.connect(highpass);highpass.connect(low);low.connect(mid);mid.connect(high);
     const compressor=context.createDynamicsCompressor(),shape=context.createWaveShaper(),makeup=gain();nodes.push(compressor,shape);shape.oversample="4x";high.connect(compressor);compressor.connect(makeup);makeup.connect(shape);
-    const dry=gain(),reverbWet=gain(),delayWet=gain(),feedback=gain();const convolver=context.createConvolver(),delay=context.createDelay(1.5),damping=context.createBiquadFilter();nodes.push(convolver,delay,damping);damping.type="lowpass";damping.frequency.value=5500;
-    shape.connect(dry);dry.connect(output);shape.connect(convolver);convolver.connect(reverbWet);reverbWet.connect(output);shape.connect(delay);delay.connect(damping);damping.connect(delayWet);delayWet.connect(output);damping.connect(feedback);feedback.connect(delay);
+    const dry=gain(),reverbWet=gain(),delayWet=gain(),feedback=gain(),mix=gain();const convolver=context.createConvolver(),delay=context.createDelay(1.5),damping=context.createBiquadFilter();nodes.push(convolver,delay,damping);damping.type="lowpass";damping.frequency.value=5500;
+    dry.connect(mix);
+    // Chorus send (guarded: needs an oscillator) and ping-pong delay network
+    // (guarded: needs stereo panners). Both sit after the existing nodes so
+    // the bypass/active node order the tests rely on never changes.
+    let chorus=null;
+    if(typeof context.createOscillator==="function"){
+      const chorusDelay=context.createDelay(.05),chorusWet=gain(),lfo=context.createOscillator(),lfoGain=gain();
+      nodes.push(chorusDelay,chorusWet,lfo,lfoGain);
+      lfo.type="sine";lfo.frequency.value=1.2;
+      shape.connect(chorusDelay);chorusDelay.connect(chorusWet);chorusWet.connect(mix);
+      lfo.connect(lfoGain);lfoGain.connect(chorusDelay.delayTime);
+      if(typeof lfo.start==="function")lfo.start();
+      chorus={chorusDelay,chorusWet,lfo,lfoGain};
+    }
+    let pingpong=null;
+    if(typeof context.createStereoPanner==="function"){
+      const delayL=context.createDelay(1.5),delayR=context.createDelay(1.5),panL=context.createStereoPanner(),panR=context.createStereoPanner(),pingWet=gain(),feedbackL=gain(),feedbackR=gain();
+      nodes.push(delayL,delayR,panL,panR,pingWet,feedbackL,feedbackR);
+      panL.pan.value=-.8;panR.pan.value=.8;
+      shape.connect(delayL);shape.connect(delayR);
+      delayL.connect(panL);delayR.connect(panR);panL.connect(pingWet);panR.connect(pingWet);pingWet.connect(mix);
+      delayL.connect(feedbackL);feedbackL.connect(delayR);delayR.connect(feedbackR);feedbackR.connect(delayL);
+      pingpong={delayL,delayR,pingWet,feedbackL,feedbackR};
+    }
+    // Stereo widener (Haas): one channel delayed a few ms. Built only when the
+    // context supports splitting; at width 100 the delay is 0ms (passthrough).
+    let widener=null;
+    if(typeof context.createChannelSplitter==="function"&&typeof context.createChannelMerger==="function"){
+      const splitter=context.createChannelSplitter(2),merger=context.createChannelMerger(2),wideDelay=context.createDelay(.02);
+      nodes.push(splitter,merger,wideDelay);
+      mix.connect(splitter);
+      splitter.connect(merger,0,0);splitter.connect(wideDelay,1);wideDelay.connect(merger,0,1);merger.connect(output);
+      widener={wideDelay};
+    }else{
+      mix.connect(output);
+    }
+    shape.connect(dry);shape.connect(convolver);convolver.connect(reverbWet);reverbWet.connect(mix);shape.connect(delay);delay.connect(damping);damping.connect(delayWet);delayWet.connect(mix);damping.connect(feedback);feedback.connect(delay);
     function set(raw){settings=C.normalizeFx(raw);const f=settings;const at=context.currentTime;const param=(p,v)=>{p.cancelScheduledValues(at);if(initialized)p.setTargetAtTime(v,at,.01);else p.value=v;};
       param(bypass.gain,f.enabled?0:1);param(active.gain,f.enabled?1:0);param(highpass.frequency,f.highpass);param(low.gain,f.low);param(mid.gain,f.mid);param(high.gain,f.high);
-      param(compressor.threshold,f.compressor?f.threshold:0);param(compressor.ratio,f.compressor?f.ratio:1);compressor.knee.value=6;param(compressor.attack,f.attack/1000);param(compressor.release,f.release/1000);param(makeup.gain,Math.pow(10,f.makeup/20));shape.curve=curve(f.saturation);
-      dry.gain.value=1;param(reverbWet.gain,f.reverb/100);param(delayWet.gain,f.delay/100);param(delay.delayTime,f.delayTime);param(feedback.gain,f.feedback);
+      param(compressor.threshold,f.compressor?f.threshold:0);param(compressor.ratio,f.compressor?f.ratio:1);compressor.knee.value=f.knee;param(compressor.attack,f.attack/1000);param(compressor.release,f.release/1000);param(makeup.gain,Math.pow(10,f.makeup/20));shape.curve=curve(f.saturation);
+      dry.gain.value=1;param(reverbWet.gain,f.reverb/100);param(delayWet.gain,f.pingpong?0:f.delay/100);param(delay.delayTime,f.delayTime);param(feedback.gain,f.feedback);if(chorus){param(chorus.chorusWet.gain,f.chorus/100*.6);param(chorus.chorusDelay.delayTime,.008+f.chorusDepth/1000);param(chorus.lfo.frequency,f.chorusRate);param(chorus.lfoGain.gain,f.chorusDepth/1000);}if(pingpong){param(pingpong.pingWet.gain,f.pingpong?f.delay/100:0);param(pingpong.delayL.delayTime,f.delayTime);param(pingpong.delayR.delayTime,f.delayTime);param(pingpong.feedbackL.gain,f.feedback);param(pingpong.feedbackR.gain,f.feedback);}if(widener)param(widener.wideDelay.delayTime,Math.max(0,Math.min(.012,(f.width-100)/100*.012)));
       if(lastDecay!==f.decay){const channels=impulseChannels(context.sampleRate,f.decay);const b=context.createBuffer(2,channels[0].length,context.sampleRate);channels.forEach((samples,i)=>b.copyToChannel(samples,i));convolver.buffer=b;lastDecay=f.decay;}initialized=true;
     }
     set(settings);return {input,output,set,disconnect:()=>nodes.forEach(n=>n.disconnect()),get settings(){return settings;}};

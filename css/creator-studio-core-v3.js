@@ -6,19 +6,19 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   const DRUMS = ["Kick", "Snare", "Clap", "Closed hat", "Open hat", "Percussion"];
-  const INSTRUMENTS = ["Piano keys","Electric keys","Organ","Pluck","Sub bass","Strings","Warm pad","Lead"];
-  const KITS = ["Classic","808","Electronic","Soft acoustic"];
+  const INSTRUMENTS = ["Piano keys","Electric keys","Organ","Pluck","Sub bass","Strings","Warm pad","Lead","Electric Piano","808 Bass","Brass Lead"];
+  const KITS = ["Classic","808","Electronic","Soft acoustic","Trap 808","Lo-Fi Dust","Afrobeats"];
   function tuningDefaults(){return {enabled:false,key:0,scale:"chromatic",strength:85,speed:70,transpose:0};}
   function normalizeTuning(raw){const t=tuningDefaults();if(!raw||typeof raw!=="object")return t;return {enabled:raw.enabled===true,key:Math.round(number(raw.key,0,11,0)),scale:["chromatic","major","minor","pentatonic"].includes(raw.scale)?raw.scale:"chromatic",strength:number(raw.strength,0,100,85),speed:number(raw.speed,0,100,70),transpose:Math.round(number(raw.transpose,-12,12,0))};}
   function soundLane(id,kind="instrument",name="Piano keys"){
     return {id,kind,name,preset:INSTRUMENTS.includes(name)?name:"Piano keys",sourceId:"",trimStart:0,trimEnd:0,rate:1,reverse:false,fade:.008,volume:75,pan:0,muted:false,fx:fxDefaults(),patterns:{A:Array(16).fill(null),B:Array(16).fill(null)}};
   }
   const UUID = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
-  function fxDefaults() {return {enabled:false,highpass:20,low:0,mid:0,high:0,compressor:false,threshold:-18,ratio:3,attack:10,release:120,makeup:0,reverb:0,decay:1.5,delay:0,delayTime:.25,feedback:.25,saturation:0};}
+  function fxDefaults() {return {enabled:false,highpass:20,low:0,mid:0,high:0,compressor:false,threshold:-18,ratio:3,attack:10,release:120,makeup:0,knee:6,reverb:0,decay:1.5,delay:0,delayTime:.25,feedback:.25,saturation:0,chorus:0,chorusRate:1.2,chorusDepth:4,width:100,pingpong:false};}
   function normalizeFx(raw) {
     const f=fxDefaults();if(!raw||typeof raw!=="object")return f;
-    f.enabled=raw.enabled===true;f.compressor=raw.compressor===true;
-    for(const [key,min,max] of [["highpass",20,600],["low",-18,18],["mid",-18,18],["high",-18,18],["threshold",-60,0],["ratio",1,20],["attack",1,100],["release",20,1000],["makeup",-12,12],["reverb",0,60],["decay",.2,5],["delay",0,60],["delayTime",.05,1.5],["feedback",0,.75],["saturation",0,100]])f[key]=number(raw[key],min,max,f[key]);
+    f.enabled=raw.enabled===true;f.compressor=raw.compressor===true;f.pingpong=raw.pingpong===true;
+    for(const [key,min,max] of [["highpass",20,600],["low",-18,18],["mid",-18,18],["high",-18,18],["threshold",-60,0],["ratio",1,20],["attack",1,100],["release",20,1000],["makeup",-12,12],["knee",0,30],["reverb",0,60],["decay",.2,5],["delay",0,60],["delayTime",.05,1.5],["feedback",0,.75],["saturation",0,100],["chorus",0,100],["chorusRate",.1,8],["chorusDepth",0,10],["width",0,200]])f[key]=number(raw[key],min,max,f[key]);
     return f;
   }
   const emptyPattern = () => DRUMS.map(() => Array(16).fill(0));
@@ -31,6 +31,10 @@
       put(0,[1,4,9,12]); put(1,[9]); put(2,[9],.55); put(3,[1,3,5,7,9,11,13,14,15,16],.65); put(4,[7,15],.45);
     } else if (name === "house") {
       put(0,[1,5,9,13]); put(2,[5,13],.8); put(3,[3,7,11,15],.7); put(4,[7,15],.4);
+    } else if (name === "lofi") {
+      put(0,[1,8,11]); put(1,[5,13]); put(3,[1,3,5,7,9,11,13,15],.5); put(4,[16],.5); put(5,[4,12],.4);
+    } else if (name === "afrobeats") {
+      put(0,[1,7,11]); put(1,[5,13]); put(3,[1,3,5,7,9,11,13,15],.7); put(5,[2,6,10,14],.6); put(5,[4,12],.5); put(5,[8,16],.55);
     } else if (name !== "blank") {
       put(0,[1,7,9,12]); put(1,[5,13]); put(3,[1,3,5,7,9,11,13,15],.65); put(5,[8,16],.4);
     }
@@ -45,7 +49,7 @@
       recording:{beatEnabled:true,beatRepeats:4,master:75,countIn:1,tracks:[]},
       production:{sampleRate:48000,format:"pcm24",artist:"",credits:"",notes:"",masterFx:fxDefaults()},
       collaboration:{sessionId:"",baseVersionId:""},
-      art:{background:"#f5efe4",active:0,layers:["Artwork","Details","Lettering"].map(name=>({name,visible:true,image:""}))},
+      art:{background:"#f5efe4",active:0,size:"1200x1200",layers:["Artwork","Details","Lettering"].map(name=>({name,visible:true,image:""}))},
       story:{logline:"",scenes:[{title:"Opening",location:"",shot:"Wide",seconds:15,action:"",dialogue:""},{title:"Turning point",location:"",shot:"Medium",seconds:15,action:"",dialogue:""},{title:"Resolution",location:"",shot:"Close",seconds:15,action:"",dialogue:""}]},
       stage:{minutes:3,prompter:"",speed:24,setlist:[{title:"Opening number",minutes:3,notes:""}],notes:""}
     };
@@ -107,6 +111,7 @@
     if (raw.art) {
       p.art.background = /^#[a-f\d]{6}$/i.test(raw.art.background) ? raw.art.background : "#f5efe4";
       p.art.active = Math.round(number(raw.art.active,0,2,0));
+      p.art.size = ["1200x1200","1080x1080","1080x1920","1920x1080","1600x1600"].includes(raw.art.size) ? raw.art.size : "1200x1200";
       p.art.layers = p.art.layers.map((layer,i)=>{
         const source = raw.art.layers?.[i]; const image = string(source?.image,"",12000000);
         if (image && !/^data:image\/png;base64,[a-z\d+/=]+$/i.test(image)) throw new Error("Artwork in a project must be an embedded PNG.");

@@ -250,24 +250,29 @@
   let audioContext=null;let workletReady=false;let beatRun=null;let clipSource=null;
   function newAudioContext(){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error("This browser doesn't support audio tools.");try{return new Audio({sampleRate:48000,latencyHint:"interactive"});}catch{return new Audio();}}
   async function getAudio(){if(!audioContext)audioContext=newAudioContext();if(audioContext.state!=="running")await audioContext.resume();$("captureInfo").textContent=`Audio engine: ${(audioContext.sampleRate/1000).toFixed(1)} kHz. New microphone takes keep float samples; original imported files are preserved. Use a suitable microphone and headphones for clean recording.`;return audioContext;}
-  function outputBus(context,level,fx=C.fxDefaults()){
+  // The beat bus defaults to a gentle room (convolution reverb send on
+  // the master FX), so drums and keys sit in a real space instead of a dry
+  // box. Session mixes pass their own masterFx and are unaffected.
+  function outputBus(context,level,fx={...C.fxDefaults(),enabled:true,reverb:14,decay:1.8}){
     const gain=context.createGain();gain.gain.value=level/100*.75;const masterFX=A.buildFx(context,fx);const limiter=context.createDynamicsCompressor();limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.001;limiter.release.value=.12;const analyser=context.createAnalyser();analyser.fftSize=2048;gain.connect(masterFX.input);masterFX.output.connect(limiter);limiter.connect(analyser);analyser.connect(context.destination);return {gain,limiter,masterFX,analyser,dispose:()=>{gain.disconnect();masterFX.disconnect();limiter.disconnect();analyser.disconnect();}};
   }
+  // Drum voices come from the shared kit table in studio-sounds.js, so every
+  // kit name in core-v3 KITS has a distinct voice. The beat desk's six drum
+  // tracks map onto the twelve kit pads: Kick 0, Snare 1, Clap 4, Closed hat
+  // 2, Open hat 3, Percussion 8.
+  const DRUM_PAD_MAP=[0,1,4,2,3,8];
   function drum(context,destination,instrument,when,velocity,track,voices=new Set(),kit=project.beat.kit){
-    const gain=context.createGain();const pan=context.createStereoPanner();pan.pan.value=track.pan;gain.connect(pan);pan.connect(destination);
-    const level=velocity*track.volume/100;let source;let filter=null;
-    if(instrument===0||instrument===5){
-      const decay=kit==="808"&&instrument===0?.72:kit==="Soft acoustic"?.16:.23;
-      source=context.createOscillator();source.type=instrument===0?(kit==="Electronic"?"triangle":"sine"):(kit==="808"?"sine":"triangle");source.frequency.setValueAtTime(instrument===0?(kit==="Electronic"?190:145):390,when);source.frequency.exponentialRampToValueAtTime(instrument===0?(kit==="808"?36:kit==="Soft acoustic"?55:42):160,when+Math.min(.16,decay));
-      gain.gain.setValueAtTime((instrument===0?.8:.3)*level,when);gain.gain.exponentialRampToValueAtTime(.0001,when+decay);source.connect(gain);source.start(when);source.stop(when+decay+.02);
-    }else{
-      const duration=(instrument===4?.35:instrument===1?.19:instrument===2?.13:.055)*(kit==="Soft acoustic"?.65:kit==="808"?1.3:1);
-      const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*duration),context.sampleRate);const samples=buffer.getChannelData(0);let seed=(Math.round(when*100000)+(instrument+1)*918273)>>>0;for(let i=0;i<samples.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;samples[i]=seed/4294967296*2-1;}
-      source=context.createBufferSource();source.buffer=buffer;filter=context.createBiquadFilter();filter.type=instrument===2?"bandpass":"highpass";filter.frequency.value=instrument===1?1200:instrument===2?1500:6800;filter.Q.value=.7;
-      if(kit==="Electronic")filter.frequency.value*=1.35;if(kit==="Soft acoustic")filter.frequency.value*=.7;
-      source.connect(filter);filter.connect(gain);gain.gain.setValueAtTime((instrument===1?.45:instrument===2?.55:.25)*level,when);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);source.start(when);source.stop(when+duration);
+    const pad=DRUM_PAD_MAP[instrument]??8;
+    const level=Math.max(0,Math.min(1,velocity))*track.volume/100;
+    const gain=context.createGain();gain.gain.value=1;
+    const pan=typeof context.createStereoPanner==="function"?context.createStereoPanner():null;
+    if(pan){pan.pan.value=track.pan;gain.connect(pan);pan.connect(destination);}else gain.connect(destination);
+    const end=S.synthDrum(context,kit,pad,when,gain,level,voices);
+    if(typeof setTimeout==="function"){
+      const timer=setTimeout(()=>{try{gain.disconnect();pan?.disconnect();}catch{}},Math.max(0,(end-context.currentTime)*1000)+50);
+      if(timer&&typeof timer.unref==="function")timer.unref();
     }
-    voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();filter?.disconnect();gain.disconnect();pan.disconnect();};return source;
+    return end;
   }
   function stopBeat(){
     if(beatRun){clearInterval(beatRun.interval);cancelAnimationFrame(beatRun.raf);for(const node of beatRun.voices){try{node.stop();}catch{}}beatRun.soundRack?.dispose();beatRun.bus.dispose();beatRun=null;}
@@ -518,22 +523,35 @@
   $("recordTake").addEventListener("click",()=>void beginCapture(false));$("demoTake").addEventListener("click",()=>void beginCapture(true));$("stopRecording").addEventListener("click",()=>void stopSession());
 
   const artCanvas=$("artCanvas"),artPen=artCanvas.getContext("2d");
+  // Artwork size comes from the project (persisted in project.art.size).
+  // The working canvas and layers are re-scaled when the size changes.
+  const ART_SIZES={"1200x1200":[1200,1200],"1080x1080":[1080,1080],"1080x1920":[1080,1920],"1920x1080":[1920,1080],"1600x1600":[1600,1600]};
+  const artSizeOf=()=>ART_SIZES[project.art.size]||ART_SIZES["1200x1200"];
+  let artW=1200,artH=1200;
   const layerCanvases=Array.from({length:3},()=>{const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1200;return canvas;});
   let artDirty=false;const artUndo=[],artRedo=[];let drawing=null;let brushPoint={x:600,y:600};
+  function applyArtSize(){
+    [artW,artH]=artSizeOf();
+    artCanvas.width=artW;artCanvas.height=artH;
+    layerCanvases.forEach(canvas=>{canvas.width=artW;canvas.height=artH;});
+    brushPoint={x:artW/2,y:artH/2};
+    const preset=$("artSizePreset");if(preset)preset.value=project.art.size;
+  }
   function serializeArt(){if(!artDirty)return;project.art.layers.forEach((layer,i)=>layer.image=layerCanvases[i].toDataURL("image/png"));artDirty=false;}
   async function loadArt(){
-    artUndo.length=0;artRedo.length=0;drawing=null;brushPoint={x:600,y:600};
+    applyArtSize();
+    artUndo.length=0;artRedo.length=0;drawing=null;
     await Promise.all(project.art.layers.map(async(layer,index)=>{
-      const pen=layerCanvases[index].getContext("2d");pen.clearRect(0,0,1200,1200);if(!layer.image)return;
-      try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=layer.image;});pen.drawImage(image,0,0,1200,1200);}catch{note("A saved art layer couldn't be drawn here. Its original data remains in the project backup until you change the artwork.");}
+      const pen=layerCanvases[index].getContext("2d");pen.clearRect(0,0,artW,artH);if(!layer.image)return;
+      try{const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=layer.image;});pen.drawImage(image,0,0,artW,artH);}catch{note("A saved art layer couldn't be drawn here. Its original data remains in the project backup until you change the artwork.");}
     }));artDirty=false;$("artBackground").value=project.art.background;
   }
   function renderArt(preview=null){
-    artPen.globalCompositeOperation="source-over";artPen.fillStyle=project.art.background;artPen.fillRect(0,0,1200,1200);project.art.layers.forEach((layer,i)=>{if(layer.visible)artPen.drawImage(layerCanvases[i],0,0);});
-    if(preview){artPen.strokeStyle=$("artColor").value;artPen.lineWidth=Number($("artSize").value);artPen.lineCap="round";artPen.beginPath();if(preview.tool==="line"){artPen.moveTo(preview.start.x,preview.start.y);artPen.lineTo(preview.end.x,preview.end.y);}else artPen.rect(preview.start.x,preview.start.y,preview.end.x-preview.start.x,preview.end.y-preview.start.y);artPen.stroke();}
+    artPen.globalCompositeOperation="source-over";artPen.fillStyle=project.art.background;artPen.fillRect(0,0,artW,artH);project.art.layers.forEach((layer,i)=>{if(layer.visible)artPen.drawImage(layerCanvases[i],0,0);});
+    if(preview){artPen.strokeStyle=$("artColor").value;artPen.lineWidth=Number($("artSize").value);artPen.lineCap="round";artPen.beginPath();if(preview.tool==="line"){artPen.moveTo(preview.start.x,preview.start.y);artPen.lineTo(preview.end.x,preview.end.y);}else if(preview.tool==="rectangle"){artPen.rect(preview.start.x,preview.start.y,preview.end.x-preview.start.x,preview.end.y-preview.start.y);}else if(preview.tool==="circle"){artPen.ellipse((preview.start.x+preview.end.x)/2,(preview.start.y+preview.end.y)/2,Math.max(1,Math.abs(preview.end.x-preview.start.x)/2),Math.max(1,Math.abs(preview.end.y-preview.start.y)/2),0,0,Math.PI*2);}artPen.stroke();}
     $("undoArt").disabled=!artUndo.length;$("redoArt").disabled=!artRedo.length;
   }
-  function rememberArt(index=project.art.active){artUndo.push({index,pixels:layerCanvases[index].getContext("2d").getImageData(0,0,1200,1200)});if(artUndo.length>8)artUndo.shift();artRedo.length=0;}
+  function rememberArt(index=project.art.active){artUndo.push({index,pixels:layerCanvases[index].getContext("2d").getImageData(0,0,artW,artH)});if(artUndo.length>8)artUndo.shift();artRedo.length=0;}
   function artChanged(){artDirty=true;renderArt();changed();}
   function renderLayers(){
     $("artLayers").replaceChildren(...project.art.layers.map((layer,i)=>{
@@ -541,36 +559,48 @@
       const visible=element("input",{type:"checkbox","aria-label":`Show ${layer.name} layer`});visible.checked=layer.visible;visible.addEventListener("change",()=>{layer.visible=visible.checked;renderArt();changed();});return element("div",{class:"layer-item"},[visible,button]);
     }));
   }
-  function artPoint(event){const bounds=artCanvas.getBoundingClientRect();return {x:(event.clientX-bounds.left)/bounds.width*1200,y:(event.clientY-bounds.top)/bounds.height*1200};}
+  function artPoint(event){const bounds=artCanvas.getBoundingClientRect();return {x:(event.clientX-bounds.left)/bounds.width*artW,y:(event.clientY-bounds.top)/bounds.height*artH};}
   function drawStroke(from,to,tool,index){
     const pen=layerCanvases[index].getContext("2d");pen.globalCompositeOperation=tool==="eraser"?"destination-out":"source-over";pen.strokeStyle=$("artColor").value;pen.lineWidth=Number($("artSize").value);pen.lineCap="round";pen.lineJoin="round";pen.beginPath();pen.moveTo(from.x,from.y);pen.lineTo(to.x,to.y);pen.stroke();pen.globalCompositeOperation="source-over";
   }
   function drawDot(point,tool,index){const pen=layerCanvases[index].getContext("2d");pen.globalCompositeOperation=tool==="eraser"?"destination-out":"source-over";pen.fillStyle=$("artColor").value;pen.beginPath();pen.arc(point.x,point.y,Number($("artSize").value)/2,0,Math.PI*2);pen.fill();pen.globalCompositeOperation="source-over";}
   artCanvas.addEventListener("pointerdown",event=>{
     if(loading||event.button!==0||drawing)return;if(!project.art.layers[project.art.active].visible)return note("Show the selected layer before drawing on it.");
-    event.preventDefault();const point=artPoint(event);rememberArt();drawing={id:event.pointerId,start:point,last:point,end:point,index:project.art.active,tool:$("artTool").value};brushPoint=point;artCanvas.setPointerCapture(event.pointerId);
+    event.preventDefault();const point=artPoint(event);rememberArt();drawing={id:event.pointerId,start:point,last:point,end:point,index:project.art.active,tool:$("artTool").value};brushPoint=point;
+    if(drawing.tool==="move"){const copy=document.createElement("canvas");copy.width=artW;copy.height=artH;copy.getContext("2d").drawImage(layerCanvases[drawing.index],0,0);drawing.snapshot=copy;}
+    artCanvas.setPointerCapture(event.pointerId);
     if(["brush","eraser"].includes(drawing.tool))drawDot(point,drawing.tool,drawing.index);renderArt();
   });
-  artCanvas.addEventListener("pointermove",event=>{if(!drawing||event.pointerId!==drawing.id)return;const point=artPoint(event);if(["brush","eraser"].includes(drawing.tool)){drawStroke(drawing.last,point,drawing.tool,drawing.index);renderArt();}else renderArt({...drawing,end:point});drawing.last=point;drawing.end=point;brushPoint=point;});
+  artCanvas.addEventListener("pointermove",event=>{if(!drawing||event.pointerId!==drawing.id)return;const point=artPoint(event);if(drawing.tool==="move"){const pen=layerCanvases[drawing.index].getContext("2d");pen.clearRect(0,0,artW,artH);pen.drawImage(drawing.snapshot,point.x-drawing.start.x,point.y-drawing.start.y);renderArt();}else if(["brush","eraser"].includes(drawing.tool)){drawStroke(drawing.last,point,drawing.tool,drawing.index);renderArt();}else renderArt({...drawing,end:point});drawing.last=point;drawing.end=point;brushPoint=point;});
   function endArt(event){
     if(!drawing||event.pointerId!==drawing.id)return;const current=drawing;
     if(current.tool==="line")drawStroke(current.start,current.end,"brush",current.index);
     if(current.tool==="rectangle"){const pen=layerCanvases[current.index].getContext("2d");pen.strokeStyle=$("artColor").value;pen.lineWidth=Number($("artSize").value);pen.strokeRect(current.start.x,current.start.y,current.end.x-current.start.x,current.end.y-current.start.y);}
+    if(current.tool==="circle"){const pen=layerCanvases[current.index].getContext("2d");pen.strokeStyle=$("artColor").value;pen.lineWidth=Number($("artSize").value);pen.beginPath();pen.ellipse((current.start.x+current.end.x)/2,(current.start.y+current.end.y)/2,Math.abs(current.end.x-current.start.x)/2,Math.abs(current.end.y-current.y)/2,0,0,Math.PI*2);pen.stroke();}
     if(artCanvas.hasPointerCapture(current.id))artCanvas.releasePointerCapture(current.id);drawing=null;artChanged();
   }
   artCanvas.addEventListener("pointerup",endArt);artCanvas.addEventListener("pointercancel",endArt);
   artCanvas.addEventListener("keydown",event=>{
     if(loading||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(event.key))return;event.preventDefault();
     if(event.key===" "){if(!project.art.layers[project.art.active].visible)return note("Show the selected layer first.");rememberArt();drawDot(brushPoint,$("artTool").value,project.art.active);artChanged();$("artState").textContent="Brush mark added.";return;}
-    const distance=event.shiftKey?50:10;if(event.key==="ArrowLeft")brushPoint.x-=distance;if(event.key==="ArrowRight")brushPoint.x+=distance;if(event.key==="ArrowUp")brushPoint.y-=distance;if(event.key==="ArrowDown")brushPoint.y+=distance;brushPoint.x=Math.max(0,Math.min(1200,brushPoint.x));brushPoint.y=Math.max(0,Math.min(1200,brushPoint.y));$("artState").textContent=`Brush position: ${Math.round(brushPoint.x)}, ${Math.round(brushPoint.y)}. Space adds a mark.`;
+    const distance=event.shiftKey?50:10;if(event.key==="ArrowLeft")brushPoint.x-=distance;if(event.key==="ArrowRight")brushPoint.x+=distance;if(event.key==="ArrowUp")brushPoint.y-=distance;if(event.key==="ArrowDown")brushPoint.y+=distance;brushPoint.x=Math.max(0,Math.min(artW,brushPoint.x));brushPoint.y=Math.max(0,Math.min(artH,brushPoint.y));$("artState").textContent=`Brush position: ${Math.round(brushPoint.x)}, ${Math.round(brushPoint.y)}. Space adds a mark.`;
   });
   $("artBackground").addEventListener("input",()=>{if(loading)return;project.art.background=$("artBackground").value;renderArt();changed();});$("artSize").addEventListener("input",()=>$("artSizeValue").textContent=`${$("artSize").value} px`);
-  function artHistory(from,to){const snapshot=from.pop();if(!snapshot)return;const pen=layerCanvases[snapshot.index].getContext("2d");to.push({index:snapshot.index,pixels:pen.getImageData(0,0,1200,1200)});pen.putImageData(snapshot.pixels,0,0);artChanged();}
+  $("artSizePreset").addEventListener("change",()=>{
+    if(loading)return;const next=$("artSizePreset").value;
+    if(!ART_SIZES[next]||next===project.art.size)return;
+    for(let i=0;i<layerCanvases.length;i++)rememberArt(i);
+    const copies=layerCanvases.map(canvas=>{const copy=document.createElement("canvas");copy.width=canvas.width;copy.height=canvas.height;copy.getContext("2d").drawImage(canvas,0,0);return copy;});
+    project.art.size=next;applyArtSize();
+    layerCanvases.forEach((canvas,i)=>{canvas.getContext("2d").drawImage(copies[i],0,0,artW,artH);});
+    renderArt();artChanged();note(`Artwork size changed to ${next.replace("x"," × ")}. Layers were re-scaled to fit.`);
+  });
+  function artHistory(from,to){const snapshot=from.pop();if(!snapshot)return;const pen=layerCanvases[snapshot.index].getContext("2d");to.push({index:snapshot.index,pixels:pen.getImageData(0,0,artW,artH)});pen.putImageData(snapshot.pixels,0,0);artChanged();}
   $("undoArt").addEventListener("click",()=>artHistory(artUndo,artRedo));$("redoArt").addEventListener("click",()=>artHistory(artRedo,artUndo));
-  $("clearLayer").addEventListener("click",async()=>{if(loading||!await ask("Clear the selected layer?","Other layers are kept. Undo can bring this layer back during this session.","Clear layer"))return;rememberArt();layerCanvases[project.art.active].getContext("2d").clearRect(0,0,1200,1200);artChanged();});
-  $("stampText").addEventListener("click",()=>{if(loading)return;const text=$("artText").value.trim();if(!text)return note("Add the lettering you want on your cover.");rememberArt();const pen=layerCanvases[project.art.active].getContext("2d");pen.fillStyle=$("artColor").value;pen.textAlign="center";pen.textBaseline="middle";pen.font=`800 ${Math.max(12,Math.min(200,Number($("artFontSize").value)||90))}px Arial`;pen.fillText(text,600,brushPoint.y,1120);artChanged();note("Lettering added to the selected layer.");});
+  $("clearLayer").addEventListener("click",async()=>{if(loading||!await ask("Clear the selected layer?","Other layers are kept. Undo can bring this layer back during this session.","Clear layer"))return;rememberArt();layerCanvases[project.art.active].getContext("2d").clearRect(0,0,artW,artH);artChanged();});
+  $("stampText").addEventListener("click",()=>{if(loading)return;const text=$("artText").value.trim();if(!text)return note("Add the lettering you want on your cover.");rememberArt();const pen=layerCanvases[project.art.active].getContext("2d");pen.fillStyle=$("artColor").value;pen.textBaseline="middle";pen.font=`800 ${Math.max(12,Math.min(200,Number($("artFontSize").value)||90))}px Arial`;const across=Number($("artTextX").value||.5),down=Number($("artTextY").value||.5);pen.textAlign=across<.5?"left":across>.5?"right":"center";pen.fillText(text,artW*across,artH*down,Math.max(1,artW-80));artChanged();note("Lettering added to the selected layer.");});
   $("imageImport").addEventListener("change",async()=>{const file=$("imageImport").files[0];$("imageImport").value="";if(!file||loading)return;const epoch=projectEpoch,index=project.art.active;const url=URL.createObjectURL(file);
-    try{if(!["image/png","image/jpeg","image/webp"].includes(file.type)&&!(file.type===""&&/\.(png|jpe?g|webp)$/i.test(file.name)))throw new Error("Choose a PNG, JPEG, or WebP image.");const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("This image couldn't be decoded."));image.src=url;});if(epoch!==projectEpoch)return;rememberArt(index);const scale=Math.min(1200/image.width,1200/image.height);const w=image.width*scale,h=image.height*scale;layerCanvases[index].getContext("2d").drawImage(image,(1200-w)/2,(1200-h)/2,w,h);artChanged();note("Image added to the selected layer.");}catch(error){note(error.message);}finally{URL.revokeObjectURL(url);}
+    try{if(!["image/png","image/jpeg","image/webp"].includes(file.type)&&!(file.type===""&&/\.(png|jpe?g|webp)$/i.test(file.name)))throw new Error("Choose a PNG, JPEG, or WebP image.");const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("This image couldn't be decoded."));image.src=url;});if(epoch!==projectEpoch)return;rememberArt(index);const scale=Math.min(artW/image.width,artH/image.height);const w=image.width*scale,h=image.height*scale;layerCanvases[index].getContext("2d").drawImage(image,(artW-w)/2,(artH-h)/2,w,h);artChanged();note("Image added to the selected layer.");}catch(error){note(error.message);}finally{URL.revokeObjectURL(url);}
   });
   $("exportArt").addEventListener("click",()=>{renderArt();artCanvas.toBlob(blob=>{if(blob)download(blob,"cover.png");else note("Your browser couldn't export this artwork.");},"image/png");});
 
