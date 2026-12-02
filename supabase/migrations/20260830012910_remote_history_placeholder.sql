@@ -1,0 +1,6 @@
+-- History placeholder (added 2026-12-02).
+-- Supabase's production deploy reported remote migration version 20260830012910
+-- as missing from the repo, while the production database history
+-- (supabase_migrations.schema_migrations) contains no row for it.
+-- This file intentionally contains no schema changes; it exists so the
+-- repo's migration history matches what the deploy tool expects.
