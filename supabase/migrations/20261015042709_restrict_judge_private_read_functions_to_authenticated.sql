@@ -1,0 +1,4 @@
+-- Placeholder for migration 20261015042709 (restrict_judge_private_read_functions_to_authenticated), already applied to production.
+-- Added 2026-12-02 to align the repo migration set with the production history
+-- (Supabase deploy requires every remote version to exist locally). Contents never
+-- execute for already-applied versions.

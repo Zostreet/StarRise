@@ -1,0 +1,4 @@
+-- Placeholder for migration 20261015042847 (remove_direct_member_execution_of_showcase_audit_triggers), already applied to production.
+-- Added 2026-12-02 to align the repo migration set with the production history
+-- (Supabase deploy requires every remote version to exist locally). Contents never
+-- execute for already-applied versions.

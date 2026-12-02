@@ -1,0 +1,4 @@
+-- Placeholder for migration 20261016235356 (starrise_karaoke_private_library_20261016), already applied to production.
+-- Added 2026-12-02 to align the repo migration set with the production history
+-- (Supabase deploy requires every remote version to exist locally). Contents never
+-- execute for already-applied versions.
