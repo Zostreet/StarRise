@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>StarRise in the Park | Free Park Shows, Musicians Get Paid</title>
+
+  <meta
+    name="description"
+    content="StarRise in the Park brings free public concerts to the park — and the musicians get paid through the Music Performance Trust Fund. Everybody eats, every talent deserves a chance."
+  >
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      background: #080812;
+      color: #fff;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #ffffff18;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .logo {
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    nav a {
+      color: #bbb;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      color: #fff;
+    }
+
+    main {
+      width: min(1150px, calc(100% - 30px));
+      margin: 35px auto 60px;
+    }
+
+    .hero {
+      padding: 55px 28px;
+      margin-bottom: 20px;
+      border: 1px solid #ffffff18;
+      border-radius: 24px;
+      background: #ffffff08;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: #999;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(42px, 8vw, 70px);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: auto;
+      color: #aaa;
+      font-size: 18px;
+    }
+
+    .marketplace-bar {
+      padding: 22px;
+      margin-bottom: 20px;
+      border: 1px solid #ffffff18;
+      border-radius: 18px;
+      background: #ffffff08;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .marketplace-title {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .marketplace-subtitle {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .marketplace-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 25px;
+      background: #fff;
+      color: #080812;
+      font: inherit;
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .button.secondary {
+      border: 1px solid #ffffff30;
+      background: transparent;
+      color: #fff;
+    }
+
+    .button:hover {
+      opacity: .9;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .control {
+      width: 100%;
+      padding: 13px 15px;
+      border: 1px solid #ffffff20;
+      border-radius: 12px;
+      background: #11111d;
+      color: #fff;
+      font: inherit;
+    }
+
+    .control:focus {
+      outline: none;
+      border-color: #ffffff55;
+    }
+
+    .results-bar {
+      margin-bottom: 15px;
+      color: #aaa;
+    }
+
+    .status {
+      padding: 18px;
+      margin-bottom: 18px;
+      border: 1px solid #ffffff18;
+      border-radius: 14px;
+      background: #ffffff08;
+      color: #aaa;
+      text-align: center;
+    }
+
+    .status:empty {
+      display: none;
+    }
+
+    .status.error {
+      color: #ffb5b5;
+      background: rgba(200, 50, 50, .12);
+    }
+
+    .members {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .member {
+      padding: 24px;
+      border: 1px solid #ffffff18;
+      border-radius: 20px;
+      background: #ffffff08;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .member:hover {
+      border-color: #ffffff35;
+      transform: translateY(-2px);
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 78px;
+      height: 78px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid #ffffff20;
+      border-radius: 50%;
+      background: #17172a;
+      font-size: 30px;
+      font-weight: bold;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .verified {
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: rgba(50, 180, 90, .14);
+      color: #baffca;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .member h2 {
+      margin: 16px 0 4px;
+      font-size: 24px;
+    }
+
+    .role {
+      color: #ddd;
+      font-weight: bold;
+    }
+
+    .location {
+      margin-top: 3px;
+      color: #888;
+      font-size: 14px;
+    }
+
+    .member p {
+      color: #aaa;
+      flex: 1;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+    }
+
+    .stat {
+      padding: 6px 10px;
+      border-radius: 20px;
+      background: #ffffff0c;
+      color: #bbb;
+      font-size: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+    }
+
+    .actions .button {
+      width: 100%;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 45px 20px;
+      border: 1px solid #ffffff18;
+      border-radius: 20px;
+      background: #ffffff08;
+      text-align: center;
+    }
+
+    .empty-state p {
+      color: #999;
+    }
+
+    .join-panel {
+      padding: 38px 25px;
+      margin-top: 28px;
+      border: 1px solid #ffffff18;
+      border-radius: 22px;
+      background: #ffffff08;
+      text-align: center;
+    }
+
+    .join-panel h2 {
+      margin-top: 0;
+      font-size: 32px;
+    }
+
+    .join-panel p {
+      max-width: 650px;
+      margin: 0 auto 20px;
+      color: #aaa;
+    }
+
+    footer {
+      padding: 30px 15px;
+      border-top: 1px solid #ffffff18;
+      color: #888;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .controls {
+        grid-template-columns: 1fr;
+      }
+
+      .marketplace-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .marketplace-bar .button {
+        width: 100%;
+      }
+
+      .marketplace-actions {
+        width: 100%;
+      }
+    }
+  
+
+    .button.gold {
+      background: #f3ca71;
+      color: #171021;
+      border-color: #f3ca71;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      margin-top: 14px;
+      border-radius: 20px;
+      background: #f3ca7122;
+      color: #f3ca71;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin: 30px 0 16px;
+      font-size: 32px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      padding: 24px;
+      border: 1px solid #ffffff18;
+      border-radius: 20px;
+      background: #ffffff08;
+    }
+
+    .card:hover {
+      border-color: #ffffff35;
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      font-size: 34px;
+    }
+
+    .card h2 {
+      margin: 14px 0 6px;
+      font-size: 24px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #aaa;
+    }
+
+    .card-link {
+      display: inline-block;
+      margin-top: 14px;
+      color: #f3ca71;
+      font-weight: bold;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .step {
+      padding: 22px;
+      border: 1px solid #ffffff18;
+      border-radius: 18px;
+      background: #ffffff08;
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #f3ca71;
+      color: #171021;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .step h3 {
+      margin: 14px 0 6px;
+      font-size: 20px;
+    }
+
+    .step p {
+      margin: 0;
+      color: #aaa;
+    }
+
+    .more-stages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    .more-stages a {
+      padding: 10px 18px;
+      border: 1px solid #ffffff30;
+      border-radius: 25px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .more-stages a:hover {
+      border-color: #f3ca71;
+      color: #f3ca71;
+    }
+
+    .fund-note {
+      padding: 26px;
+      margin-bottom: 20px;
+      border: 1px solid #f3ca7144;
+      border-radius: 20px;
+      background: #f3ca7110;
+    }
+
+    .fund-note h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .fund-note p {
+      margin: 0;
+      color: #ccc;
+    }
+
+    .rules {
+      padding: 26px;
+      margin-bottom: 20px;
+      border: 1px solid #ffffff18;
+      border-radius: 20px;
+      background: #ffffff08;
+    }
+
+    .rules h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+
+    .rules ul {
+      margin: 0;
+      padding-left: 22px;
+      color: #aaa;
+    }
+
+    .rules li {
+      margin-bottom: 8px;
+    }
+  </style>
+<link rel="stylesheet" href="starrise-brand.css">
+<link rel="icon" type="image/png" href="starrise-logo.png">
+</head>
+
+<body>
+
+<header>
+  <a class="logo starrise-brand" href="index.html" aria-label="StarRise — Home"><img src="starrise-logo.png" alt="StarRise by FAM ENT" width="1697" height="927" decoding="async"></a>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="community.html">Community</a>
+    <a href="members.html">Members</a>
+    <a href="comedy.html">Comedy</a>
+    <a href="spoken-word.html">Spoken Word</a>
+    <a href="poetry-slam.html">Poetry Slam</a>
+    <a href="park-shows.html">Park Shows</a>
+    <a href="messages.html">Messages</a>
+    <a href="ecosystem.html">Ecosystem</a>
+    <a href="marketplace.html">Store</a>
+    <a href="services.html">Services</a>
+    <a href="opportunities.html">Opportunities</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="eyebrow">
+      StarRise · In the Park
+    </div>
+
+    <span class="stage-badge">New program</span>
+
+    <h1>Free Music in the Park. Musicians Get Paid.</h1>
+
+    <p>
+      StarRise in the Park brings free public concerts to parks and community spaces around Charlotte, Concord, and Kannapolis — and the musicians who play get paid through the Music Performance Trust Fund. Talent is everywhere. Opportunity is not. We change that.
+    </p>
+  </section>
+
+  <h2 class="section-title">What a park show is</h2>
+
+  <section class="cards">
+    <a href="events.html" class="card">
+      <div class="card-icon">🌳</div><h2>Free for Everyone</h2>
+      <p>Every show is free and open to the public. No tickets, no donations, no fundraising — just show up and enjoy the music.</p>
+      <span class="card-link">See Events →</span>
+    </a>
+    <a href="opportunities.html" class="card">
+      <div class="card-icon">💵</div><h2>Musicians Get Paid</h2>
+      <p>Performing musicians are paid for their work through the Music Performance Trust Fund. Everybody eats.</p>
+      <span class="card-link">Find Opportunities →</span>
+    </a>
+    <a href="community.html" class="card">
+      <div class="card-icon">🎶</div><h2>Live in the Community</h2>
+      <p>Real music, played live, out where people actually are — parks, libraries, and community spaces.</p>
+      <span class="card-link">Open Community →</span>
+    </a>
+  </section>
+
+  <h2 class="section-title">How it works</h2>
+
+  <section class="steps">
+    <div class="step">
+      <span class="step-num">1</span>
+      <h3>Join StarRise</h3>
+      <p>Create your free account and set up your profile.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <h3>We apply for funding</h3>
+      <p>StarRise, as co-sponsor and organizer, applies through the local musicians' union chapter at least 30 days before the show.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <h3>The fund pays the musicians</h3>
+      <p>The Music Performance Trust Fund covers about half the cost of most approved shows, and Fam Entertainment LLC co-sponsors the rest.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">4</span>
+      <h3>Play a free show</h3>
+      <p>Musicians play a free public concert in the park — and get paid for it.</p>
+    </div>
+  </section>
+
+  <h2 class="section-title">Who can play</h2>
+
+  <section class="cards">
+    <div class="card">
+      <div class="card-icon">🎵</div><h2>Musicians</h2>
+      <p>Musicians of every kind — if you play, you belong on this stage.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🤝</div><h2>Union Members</h2>
+      <p>Performing musicians must be members of the American Federation of Musicians (AFM) in good standing.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📍</div><h2>Local Talent</h2>
+      <p>Musicians from around Charlotte, Concord, and Kannapolis — our own community, on our own stages.</p>
+    </div>
+  </section>
+
+  <h2 class="section-title">The rules of the program</h2>
+
+  <section class="rules">
+    <h2>Free means free</h2>
+    <ul>
+      <li>Every show is free and open to the public.</li>
+      <li>No donations and no fundraising at the show.</li>
+      <li>Performances are live-only — under the fund's rules, funded performances may not be recorded.</li>
+    </ul>
+  </section>
+
+  <section class="fund-note">
+    <h2>About the Music Performance Trust Fund</h2>
+    <p>
+      The Music Performance Trust Fund is a nonprofit established in 1948, funded by royalties from the major record labels — Sony Music, Universal Music Group, and Warner Music Group. For generations it has paid musicians to perform free public concerts in parks, libraries, and community spaces. StarRise in the Park brings that tradition home to our community.
+    </p>
+  </section>
+
+  <section class="join-panel">
+    <h2>Play in the Park</h2>
+
+    <p>
+      StarRise in the Park is just getting started. Join StarRise now and raise your hand to play a free park show — and get paid for it.
+    </p>
+
+    <a class="button gold" href="join.html">
+      Create Your StarRise Account
+    </a>
+
+    <a class="button secondary" href="opportunities.html">
+      Explore Opportunities
+    </a>
+  </section>
+
+  <div class="more-stages">
+    <span>More stages:</span>
+    <a href="comedy.html">Comedy →</a>
+    <a href="spoken-word.html">Spoken Word →</a>
+    <a href="poetry-slam.html">Poetry Slam →</a>
+    <a href="members.html">All Members →</a>
+  </div>
+
+</main>
+
+<footer>
+  ⭐ StarRise — Where Talent Rises.
+</footer>
+
+</body>
+</html>

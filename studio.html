@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>StarRise Studio Pro | Fam ENT</title>
 <style>
 *{box-sizing:border-box}
@@ -59,6 +59,144 @@ small{color:#c4bad5}
 header{font-size:13px}
 input[type=range]{width:110px}
 }
+
+<style>
+/* STARRISE_PRO_DESIGN_SYSTEM */
+:root{
+  --sr-bg:#0a0916; --sr-panel:#171527; --sr-panel-2:#1e1b33; --sr-panel-3:#262238;
+  --sr-border:#453a63; --sr-border-soft:#342c4d; --sr-text:#f7f3ff; --sr-muted:#c4bad5;
+  --sr-accent:#a55eea; --sr-accent-2:#8c48d0; --sr-gold:#f4d57b; --sr-gold-soft:#ecc27b;
+  --sr-green:#40ca92; --sr-red:#ff6b81; --sr-blue:#5eb8ff;
+  --sr-radius:14px; --sr-font:15px/1.5 "Segoe UI",Arial,system-ui,sans-serif;
+}
+body{background:radial-gradient(1200px 500px at 70% -10%,#241a4a 0%,var(--sr-bg) 55%);font:var(--sr-font)}
+header{background:#17122b;border-bottom:1px solid var(--sr-border-soft);flex-wrap:wrap}
+h1{color:#e3c2ff;letter-spacing:.3px}
+h2{color:#efe6ff}
+.panel{background:linear-gradient(180deg,var(--sr-panel-2),var(--sr-panel));border:1px solid var(--sr-border);border-radius:var(--sr-radius);box-shadow:0 6px 22px rgba(0,0,0,.35)}
+button{border-radius:9px;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:filter .12s,transform .05s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select{touch-action:manipulation}
+/* Keyboard + TV remote: focus must always be obvious */
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sr-gold);outline-offset:2px}
+button:hover{filter:brightness(1.15)}
+button:active{transform:translateY(1px)}
+button.secondary{background:#4a4368}
+.tabs button{border-radius:9px}
+.tabs button.active{background:linear-gradient(180deg,#a55eea,#7d3bc9);box-shadow:0 0 0 1px #c9a2ff66,0 4px 14px #a55eea44}
+/* Sticky transport bar: play/stop/save always in reach, BandLab-style */
+.transport-bar{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#211c3d,#191527);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.transport-bar .toolbar{flex-wrap:nowrap;overflow-x:auto}
+.transport-meter{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-width:170px}
+.transport-meter .meter{flex:1;min-width:90px;height:10px}
+.transport-meter .meter-text{font-size:12px;color:var(--sr-muted);white-space:nowrap}
+/* Meters */
+.meter{height:9px;background:#0f0d1d;border:1px solid #2c2545;border-radius:5px;overflow:hidden;position:relative}
+.meter>div{height:100%;background:linear-gradient(90deg,#40ca92,#f4d57b 70%,#ff6b81 92%);width:0%;transition:width .06s linear}
+.meter.peak{height:12px}
+.meter-label{font-size:11px;color:var(--sr-muted);display:flex;justify-content:space-between;gap:6px}
+.clip-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a3352;vertical-align:middle}
+.clip-dot.on{background:var(--sr-red);box-shadow:0 0 6px var(--sr-red)}
+/* Channel strips: mixer rows become pro strips on wide screens */
+.track{background:linear-gradient(180deg,#2b2547,#221d38)}
+.ms-btn{min-width:44px;padding:8px 10px;border-radius:7px;font-size:13px}
+.ms-btn.solo-on{background:var(--sr-gold);color:#241a05}
+.ms-btn.mute-on{background:#5c2f42;color:#ffd7de}
+.strip-meter{margin:8px 0 2px}
+/* Multi-track recording: armed track, rename, empty slots, add-track row */
+.track.armed{border-color:var(--sr-gold);box-shadow:0 0 0 2px #f4d57b55,0 6px 22px rgba(0,0,0,.35)}
+.arm-btn{min-width:72px;padding:12px 14px;border-radius:9px;font-size:14px}
+.arm-btn.armed-on{background:var(--sr-red);box-shadow:0 0 0 2px #ff6b8166}
+.arm-btn .arm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ffffff55;margin-right:6px;vertical-align:middle}
+.arm-btn.armed-on .arm-dot{background:#fff;box-shadow:0 0 8px #fff}
+.track-name-input{font-weight:bold;font-size:15px;background:transparent;border:1px solid transparent;border-radius:6px;color:#fff;padding:7px 8px;min-width:140px;max-width:260px}
+.track-name-input:hover{border-color:#655879}
+.track-name-input:focus{border-color:var(--sr-gold);background:#100f20}
+.empty-track-note{color:var(--sr-gold);font-size:13px;margin:8px 0 0}
+.add-track-row{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:12px 0 4px}
+.add-track-row label{margin:0}
+.quick-names{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.quick-names button{padding:10px 13px;font-size:13px}
+/* Pads: MPC-style, velocity shading, active flash */
+.pad{min-height:72px;background:linear-gradient(180deg,#4a3a72,#372a55);border:1px solid #5b4a86;border-radius:11px;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.pad.selected{outline:2px solid var(--sr-gold);box-shadow:0 0 0 3px #f4d57b33}
+.pad.playing{background:linear-gradient(180deg,#a55eea,#7d3bc9);transform:translateY(2px)}
+.pad small{display:block;font-size:11px;color:#d8c9f2;margin-top:3px}
+/* Sequencer: bar-grouped steps + playhead */
+.steps .step{border-radius:5px;border:1px solid #2e2750;height:38px}
+.steps .step.bar{border-left:2px solid #6a5a9e}
+.steps .step.on{background:linear-gradient(180deg,#c98bff,#9854db);box-shadow:0 0 8px #a55eea88}
+.steps .step.is-playing{outline:2px solid var(--sr-gold)}
+.steps .step.vel-soft{opacity:.55}
+.steps .step.vel-med{opacity:.8}
+/* Kit picker / grooves / swing */
+.kit-row{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:10px 0}
+.kit-row label{margin:0}
+.groove-btn{background:#2e5d4e}
+.groove-btn:hover{filter:brightness(1.2)}
+/* Instrument keyboard */
+.keyboard{display:flex;gap:3px;overflow-x:auto;padding:10px 0;touch-action:manipulation}
+.key{min-width:44px;height:96px;border-radius:0 0 7px 7px;border:1px solid #ffffff30;font-size:11px;cursor:pointer;flex:1}
+.key.white{background:#ede8e1;color:#191925}
+.key.black{background:#181927;color:#ddd5ff;height:64px;margin-bottom:32px;min-width:32px;flex:0 0 32px}
+.key.active{background:var(--sr-gold);color:#241a05}
+.key.white:active,.key.black:active{background:var(--sr-gold);color:#241a05}
+/* Loop / one-shot browser */
+.oneshot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.oneshot{text-align:left;background:#241f3d;border:1px solid #4b3c66;border-radius:10px;padding:10px;font-size:13px}
+.oneshot small{display:block;color:var(--sr-muted);font-size:11px}
+/* FX rack + presets */
+.fx-presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.fx-presets button{padding:8px 10px;font-size:13px;background:#3c2f5e}
+.fx-rack{border:1px solid var(--sr-border-soft);border-radius:10px;padding:10px;margin-top:10px;background:#1a1730}
+.fx-rack summary{cursor:pointer;font-weight:bold;color:#e3c2ff}
+/* Master section */
+.master-section{background:linear-gradient(180deg,#2a2144,#1d1830);border:1px solid var(--sr-gold-soft);border-radius:var(--sr-radius);padding:14px;margin:12px 0}
+.master-section .meter{height:12px}
+.master-readout{font-size:13px;color:var(--sr-muted)}
+/* Selected pad controls */
+.pad-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+.pad-controls label{margin:0}
+/* Responsive polish */
+@media(max-width:900px){
+  main{padding:10px}
+  .transport-meter{min-width:120px}
+  .key{min-width:38px;height:84px}
+}
+@media(max-width:1250px){
+  .transport-bar .toolbar{flex-wrap:wrap}
+}
+@media(max-width:600px){
+  .padgrid{grid-template-columns:repeat(4,1fr);gap:6px}
+  .pad{min-height:64px;font-size:12px}
+  .steps{grid-template-columns:64px repeat(16,30px)}
+  .steps .step{height:44px}
+  .transport-bar .toolbar{flex-wrap:wrap}
+  .transport-meter{margin-left:0;width:100%}
+  input,select{font-size:16px}
+  input[type=range]{width:100px}
+  .key{height:76px;min-width:34px}
+  .key.black{min-width:36px}
+  .arrangement-lane{grid-template-columns:64px minmax(0,1fr)}
+  .arrangement-scale{margin-left:74px}
+  .oneshot-grid{grid-template-columns:repeat(2,1fr)}
+}
+/* Smart TVs + very wide screens: 10-foot reading distance, remote friendly */
+@media(min-width:1600px){
+  :root{--sr-font:18px/1.55 "Segoe UI",Arial,system-ui,sans-serif}
+  main{max-width:1600px;padding:24px}
+  h1{font-size:32px}
+  h2{font-size:23px}
+  header{font-size:18px;padding:20px 24px}
+  .panel{padding:22px}
+  button{padding:14px 18px;font-size:17px}
+  .pad{min-height:88px;font-size:16px}
+  .steps .step{height:46px}
+  .key{height:120px}
+  .key.black{height:80px}
+  .track canvas{height:100px}
+  .ms-btn{min-width:52px;padding:12px}
+  .arm-btn{padding:14px 16px}
+}
 </style>
 
 <style>
@@ -82,6 +220,7 @@ input[type=range]{width:110px}
 <body>
 
 <header>
+<a href="index.html" aria-label="StarRise Home"><img src="starrise-logo.png" alt="StarRise by Fam ENT" style="height:40px;width:auto;display:block"></a>
 <strong>StarRise Studio Pro</strong>
 <a href="index.html">Home</a>
 </header>
@@ -92,7 +231,7 @@ input[type=range]{width:110px}
 
 <div id="status" role="status">Studio ready.</div>
 
-<section class="panel">
+<section class="panel transport-bar">
 <div class="toolbar">
 <label>Project Name
 <input id="projectName" value="My StarRise Song">
@@ -105,6 +244,7 @@ input[type=range]{width:110px}
 <button id="saveProject">Save Project</button>
 <button id="loadProject" class="secondary">Load Project</button>
 <button id="undoTrackEdit" class="secondary" disabled>Undo Track Edit</button>
+<span class="transport-meter" title="Master output level"><span>Master</span><span class="meter"><span id="masterMeterFill" style="display:block;height:100%;width:0%"></span></span><span class="meter-text" id="masterMeterText">-inf dB</span></span>
 </div>
 </section>
 
@@ -121,6 +261,26 @@ input[type=range]{width:110px}
 <h2>Drum Machine</h2>
 <p class="note">Tap steps to program a pattern. Select a pad to change its sound.</p>
 <div id="sequencer"></div>
+<div class="kit-row">
+<label>Drum Kit
+<select id="beatKit">
+<option>Classic</option>
+<option>Trap 808</option>
+<option>Lo-Fi Dust</option>
+<option>Afrobeats</option>
+</select>
+</label>
+<label>Swing
+<input id="beatSwing" type="range" min="0" max="75" value="0" step="1">
+<span id="beatSwingValue">0%</span>
+</label>
+<span class="note">Start from a groove:</span>
+<button type="button" class="groove-btn" data-groove="hiphop">Hip-Hop</button>
+<button type="button" class="groove-btn" data-groove="rnb">R&amp;B</button>
+<button type="button" class="groove-btn" data-groove="trap">Trap</button>
+<button type="button" class="groove-btn" data-groove="lofi">Lo-Fi</button>
+<button type="button" class="groove-btn" data-groove="afrobeats">Afrobeats</button>
+</div>
 <div class="toolbar">
 <button id="previewBeat">Preview Pattern</button>
 <button id="stopBeat" class="secondary">Stop Pattern</button>
@@ -136,6 +296,63 @@ input[type=range]{width:110px}
 <input id="sampleUpload" type="file" accept="audio/*">
 </label>
 <p class="note">Select a pad first, then import an audio sample.</p>
+<div class="pad-controls">
+<strong>Selected pad:</strong>
+<span id="padControlName">Kick</span>
+<label>Pad Level
+<input id="padVolume" type="range" min="0" max="1.5" step="0.01" value="1">
+</label>
+<label>Pad Pan
+<input id="padPan" type="range" min="-1" max="1" step="0.01" value="0">
+</label>
+<label>Step Velocity
+<input id="padVelocity" type="range" min="0.1" max="1" step="0.05" value="1">
+</label>
+</div>
+</div>
+
+<div class="panel">
+<h2>Instruments</h2>
+<p class="note">Play the keyboard or program a melody. Pick a sound, then tap keys or steps.</p>
+<div class="kit-row">
+<label>Instrument
+<select id="instrumentPreset">
+<option>Piano keys</option>
+<option>Electric keys</option>
+<option>Organ</option>
+<option>Pluck</option>
+<option>Sub bass</option>
+<option>Strings</option>
+<option>Warm pad</option>
+<option>Lead</option>
+<option>Electric Piano</option>
+<option>808 Bass</option>
+<option>Brass Lead</option>
+</select>
+</label>
+<label>Octave
+<select id="instrumentOctave">
+<option value="3">3</option>
+<option value="4" selected>4</option>
+<option value="5">5</option>
+</select>
+</label>
+<label>Step Note
+<select id="instrumentNote"></select>
+</label>
+</div>
+<div id="instrumentKeyboard" class="keyboard" role="group" aria-label="Playable instrument keyboard"></div>
+<div id="instrumentSequencer"></div>
+<div class="toolbar">
+<button id="clearInstrument" class="danger">Clear Melody</button>
+<button id="previewInstrument" class="secondary">Preview Melody</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Loop &amp; One-Shot Browser</h2>
+<p class="note">Built-in sounds, synthesized in your browser — no downloads, no licensing. Tap to preview, then add the sound to the selected pad.</p>
+<div id="oneshotBrowser" class="oneshot-grid"></div>
 </div>
 </section>
 
@@ -161,6 +378,31 @@ input[type=range]{width:110px}
 <button id="recordVocal">Record Vocal</button>
 <button id="stopVocal" class="danger" disabled>Stop Recording</button>
 </div>
+<p id="micNote" class="note" hidden></p>
+<div class="add-track-row">
+<label>Track name
+<input id="newTrackName" type="text" maxlength="200" placeholder="e.g. Verse 1">
+</label>
+<label>Track type
+<select id="newTrackType">
+<option value="vocal" selected>Vocal</option>
+<option value="audio">Instrument</option>
+<option value="beat">Beat</option>
+</select>
+</label>
+<button id="addTrack" type="button">+ Add Track</button>
+</div>
+<div class="quick-names" id="quickNames" aria-label="Quick track names">
+<button type="button" data-track-name="Verse">Verse</button>
+<button type="button" data-track-name="Hook">Hook</button>
+<button type="button" data-track-name="Chorus">Chorus</button>
+<button type="button" data-track-name="Ad-libs">Ad-libs</button>
+<button type="button" data-track-name="Harmony">Harmony</button>
+<button type="button" data-track-name="Bridge">Bridge</button>
+<button type="button" data-track-name="Intro">Intro</button>
+<button type="button" data-track-name="Outro">Outro</button>
+</div>
+<p class="note">Add a track for each part of your song — verse, hook, ad-libs — then arm it and tap Record Vocal. The other tracks keep playing while you record, so you can build a song one layer at a time.</p>
 <p class="note">The count-in is excluded from your take. Existing tracks play from Record From, and the new take starts there. The click is not added to exports; use headphones to keep it out of the microphone. Adjust Start in Song after recording if your device adds latency.</p>
 <label>Import Beat or Audio
 <input id="audioUpload" type="file" accept="audio/*" multiple>
@@ -178,7 +420,29 @@ input[type=range]{width:110px}
 <section id="mixer" class="view">
 <div class="panel">
 <h2>Multitrack Mixer & Effects</h2>
-<p class="note">Each track has independent volume, pan, low-cut, EQ, presence, sibilance softening, compression, reverb and delay. Vocal tracks also have tone presets. Mix changes apply on the next playback and to new exports.</p>
+<p class="note">Each track has independent volume, pan, mute, solo, three-band EQ, low-cut, presence, sibilance softening, compression, chorus, saturation, stereo width, reverb and delay. Vocal tracks also have tone presets. Mix changes apply on the next playback and to new exports. Everything runs through the master bus with a safety limiter.</p>
+<div class="master-section" id="masterSection">
+<h2>Master Bus</h2>
+<div class="controls">
+<label>Master Level
+<input id="masterLevel" type="range" min="0" max="1.5" step="0.01" value="1">
+</label>
+<label><span>Limiter</span><input id="masterLimiter" type="checkbox" checked></label>
+<label>Mastering Style
+<select id="masterStyle">
+<option value="clean" selected>Clean</option>
+<option value="punch">Punch</option>
+<option value="warm">Warm</option>
+<option value="loud">Loud</option>
+</select>
+</label>
+</div>
+<div class="strip-meter">
+<div class="meter-label"><span>Master peak</span><span id="masterPeakText">-inf dB</span><span class="clip-dot" id="masterClipDot" title="Clipping"></span></div>
+<div class="meter peak"><div id="masterPeakFill"></div></div>
+</div>
+<p class="master-readout" id="masterReadout">Loudness: — · Ceiling: -1 dBFS · Limiter on</p>
+</div>
 <div id="mixerTracks"></div>
 <div id="srArrangement" class="panel">
   <h2>StarRise Arrangement Timeline</h2>
@@ -354,6 +618,355 @@ let beatTimer=null;
 let beatStep=0;
 let selectedPad=0;
 
+// STARRISE_MULTI_TRACK_RECORDING: record-arm state (session-only, never saved).
+let armedTrackId=null;
+
+// STARRISE_PRO_UPGRADE: drum kits, instrument presets, master bus, meters.
+let currentKit="Classic";
+let swingPct=0;
+const masterSettings={level:1,limiter:true,style:"clean"};
+const instrumentState={preset:"Piano keys",octave:4,steps:Array.from({length:16},()=>null)};
+let masterPeakHold=0;
+let masterClip=false;
+let meterRaf=null;
+const trackAnalysers=new Map();
+const masterBuses=new WeakMap();
+const noiseBuffers=new WeakMap();
+
+// Per-pad drum voice parameters, by kit. Each entry covers pads 0-11.
+const DRUM_KITS={
+"Classic":[
+{type:"kick",osc:"sine",freq:145,end:45,decay:.3,level:.7,click:true},
+{type:"snare",osc:"triangle",freq:185,end:185,decay:.13,level:.5,noise:.25,noiseFreq:1800},
+{type:"hat",noise:1,noiseFreq:8000,decay:.06,level:.3},
+{type:"hat",noise:1,noiseFreq:7500,decay:.18,level:.32},
+{type:"clap",osc:"triangle",freq:185,end:185,decay:.13,level:.5,noise:.6,noiseFreq:1500},
+{type:"tom",osc:"sine",freq:505,end:200,decay:.15,level:.5},
+{type:"rim",osc:"square",freq:1200,end:900,decay:.05,level:.3,noise:.3,noiseFreq:3000},
+{type:"shaker",noise:1,noiseFreq:4500,decay:.09,level:.28},
+{type:"perc",osc:"triangle",freq:640,end:640,decay:.1,level:.4},
+{type:"perc",osc:"triangle",freq:685,end:685,decay:.1,level:.4},
+{type:"crash",noise:1,noiseFreq:5000,decay:.5,level:.4},
+{type:"ride",noise:1,noiseFreq:6000,decay:.3,level:.35}
+],
+"Trap 808":[
+{type:"kick",osc:"sine",freq:150,end:35,decay:.7,level:.9,click:true},
+{type:"snare",osc:"triangle",freq:200,end:200,decay:.18,level:.55,noise:.5,noiseFreq:2000},
+{type:"hat",noise:1,noiseFreq:9000,decay:.04,level:.32},
+{type:"hat",noise:1,noiseFreq:8500,decay:.25,level:.34},
+{type:"clap",osc:"triangle",freq:200,end:200,decay:.2,level:.55,noise:.7,noiseFreq:1600},
+{type:"tom",osc:"sine",freq:300,end:120,decay:.25,level:.55},
+{type:"rim",osc:"square",freq:1400,end:1000,decay:.04,level:.3,noise:.3,noiseFreq:3200},
+{type:"shaker",noise:1,noiseFreq:5000,decay:.07,level:.3},
+{type:"perc",osc:"triangle",freq:700,end:700,decay:.08,level:.42},
+{type:"perc",osc:"triangle",freq:750,end:750,decay:.08,level:.42},
+{type:"crash",noise:1,noiseFreq:5500,decay:.6,level:.42},
+{type:"ride",noise:1,noiseFreq:6500,decay:.35,level:.36}
+],
+"Lo-Fi Dust":[
+{type:"kick",osc:"sine",freq:120,end:50,decay:.28,level:.6,click:false},
+{type:"snare",osc:"triangle",freq:170,end:170,decay:.12,level:.48,noise:.45,noiseFreq:1400},
+{type:"hat",noise:1,noiseFreq:6000,decay:.08,level:.26},
+{type:"hat",noise:1,noiseFreq:5500,decay:.22,level:.28},
+{type:"clap",osc:"triangle",freq:170,end:170,decay:.12,level:.48,noise:.6,noiseFreq:1300},
+{type:"tom",osc:"sine",freq:400,end:180,decay:.18,level:.48},
+{type:"rim",osc:"square",freq:1100,end:850,decay:.05,level:.28,noise:.3,noiseFreq:2600},
+{type:"shaker",noise:1,noiseFreq:3500,decay:.1,level:.26},
+{type:"perc",osc:"triangle",freq:500,end:500,decay:.12,level:.38},
+{type:"perc",osc:"triangle",freq:540,end:540,decay:.12,level:.38},
+{type:"crash",noise:1,noiseFreq:4000,decay:.7,level:.36},
+{type:"ride",noise:1,noiseFreq:4500,decay:.4,level:.32}
+],
+"Afrobeats":[
+{type:"kick",osc:"sine",freq:130,end:48,decay:.32,level:.8,click:true},
+{type:"snare",osc:"triangle",freq:210,end:210,decay:.12,level:.52,noise:.4,noiseFreq:1900},
+{type:"hat",noise:1,noiseFreq:8000,decay:.05,level:.3},
+{type:"hat",noise:1,noiseFreq:7500,decay:.15,level:.32},
+{type:"clap",osc:"square",freq:1200,end:1000,decay:.1,level:.5,noise:.5,noiseFreq:2200},
+{type:"tom",osc:"sine",freq:380,end:240,decay:.2,level:.55},
+{type:"rim",osc:"square",freq:1500,end:1100,decay:.06,level:.34,noise:.3,noiseFreq:3400},
+{type:"shaker",noise:1,noiseFreq:5500,decay:.06,level:.32},
+{type:"perc",osc:"triangle",freq:660,end:660,decay:.09,level:.42},
+{type:"perc",osc:"triangle",freq:880,end:880,decay:.09,level:.42},
+{type:"crash",noise:1,noiseFreq:5200,decay:.4,level:.38},
+{type:"ride",noise:1,noiseFreq:6200,decay:.25,level:.34}
+]
+};
+
+// Per-kit layer character for the drum voices (all optional; synthDrum
+// falls back to these defaults when a pad does not carry its own value).
+// sub: kick sub-tail level · crack: snare crack level · metal: hat metallic
+// resonance · dust: lo-fi vinyl-noise bed level · room: room-send level.
+const DRUM_KIT_STYLE={
+"Classic":{sub:.5,crack:.6,metal:.5,dust:0,room:.5},
+"Trap 808":{sub:.9,crack:.7,metal:.7,dust:0,room:.25},
+"Lo-Fi Dust":{sub:.4,crack:.5,metal:.4,dust:.5,room:.8},
+"Afrobeats":{sub:.6,crack:.65,metal:.6,dust:.05,room:.6}
+};
+
+// One-tap starter grooves: kit, tempo, instrument, and steps (0-based).
+// Rows map to pads: kick 0, snare 1, clap 4, closed hat 2, open hat 3, shaker 7, perc 8, rim 6.
+const GROOVES={
+hiphop:{kit:"Classic",bpm:92,instrument:"Sub bass",steps:{0:[0,6,8,11],1:[4,12],2:[0,2,4,6,8,10,12,14],8:[7,15]}},
+rnb:{kit:"Classic",bpm:84,instrument:"Electric Piano",steps:{0:[0,6,10],1:[4,12],2:[0,2,4,6,8,10,12,14],8:[3,11]}},
+trap:{kit:"Trap 808",bpm:140,instrument:"808 Bass",steps:{0:[0,3,8,11],1:[8],4:[8],2:[0,2,4,6,8,10,12,13,14,15],3:[6,14]}},
+lofi:{kit:"Lo-Fi Dust",bpm:76,instrument:"Electric Piano",steps:{0:[0,7,10],1:[4,12],2:[0,2,4,6,8,10,12,14],8:[3,11],3:[15]}},
+afrobeats:{kit:"Afrobeats",bpm:104,instrument:"Pluck",steps:{0:[0,6,10],1:[4,12],2:[0,2,4,6,8,10,12,14],7:[1,5,9,13],8:[3,11],6:[7,15]}}
+};
+
+// Instrument synth presets: filter, envelope, partials [type, multiple,
+// amount, detune, decay]. The 5th partial element is that partial's relative
+// decay (1 = full note length; lower = dies faster, like real harmonics).
+// Optional voice character: bright (velocity -> filter brightness), thunk
+// (hammer attack noise), tremolo {rate, depth}, vibrato {rate, depth in
+// cents, delay}, filterLfo {rate, depth in Hz}, breath (breath noise at
+// attack), drive (per-voice tape saturation), velPartials (extra partials
+// whose amount scales with velocity squared — the hard-hit "bark").
+const INSTRUMENT_PRESETS={
+"Piano keys":{filter:5500,release:.3,attack:.006,sustain:.42,bright:.7,thunk:.6,partials:[["sine",1,.62,0,1],["sine",2.01,.22,0,.65],["sine",3.03,.11,0,.45],["sine",4.21,.05,0,.3]]},
+"Electric keys":{filter:3500,release:.22,attack:.006,sustain:.75,bright:.5,thunk:.3,partials:[["sine",1,.68,0,1],["sine",3,.2,0,.7],["sine",7,.08,0,.4]]},
+"Organ":{filter:8000,release:.05,attack:.006,sustain:.75,thunk:.25,tremolo:{rate:5,depth:.22},partials:[["sine",1,.5,0,1],["sine",2,.24,0,1],["sine",4,.18,0,1],["sine",6.01,.08,0,1]]},
+"Pluck":{filter:3200,release:.16,attack:.004,sustain:.15,bright:.8,thunk:.4,partials:[["triangle",1,.75,0,1],["sine",2,.2,0,.5],["sine",3.98,.05,0,.3]]},
+"Sub bass":{filter:650,release:.06,attack:.006,sustain:.75,bright:.4,partials:[["sine",1,.88,0,1],["triangle",2,.12,0,.8]],velPartials:[["sine",3,.1,0,.8]]},
+"Strings":{filter:2400,release:.35,attack:.055,sustain:.75,bright:.4,filterLfo:{rate:.18,depth:500},vibrato:{rate:4.5,depth:4,delay:.2},partials:[["sawtooth",1,.45,-5,1],["sawtooth",1,.45,5,1],["sawtooth",1.005,.1,0,1]]},
+"Warm pad":{filter:1800,release:.6,attack:.09,sustain:.75,bright:.3,filterLfo:{rate:.12,depth:400},partials:[["triangle",1,.45,-7,1],["sawtooth",1,.22,7,1],["sine",.5,.22,0,1],["sine",2.01,.11,0,.8]]},
+"Lead":{filter:4200,release:.12,attack:.006,sustain:.75,bright:.7,vibrato:{rate:5.5,depth:5,delay:.12},partials:[["sawtooth",1,.6,0,1],["square",1,.25,3,1],["sawtooth",1.007,.15,-3,1]]},
+"Electric Piano":{filter:3400,release:.4,attack:.003,sustain:.6,bright:.65,thunk:.5,tremolo:{rate:4.5,depth:.32},partials:[["sine",1,.68,0,1],["sine",2,.12,0,.8],["sine",3.98,.16,0,.55]],velPartials:[["sine",7.92,.14,0,.4],["sine",1,.1,0,1]]},
+"808 Bass":{filter:400,release:.55,attack:.002,sustain:.9,glide:1.6,bright:.5,drive:.5,partials:[["sine",1,.92,0,1],["sine",2,.06,0,.9]],velPartials:[["sine",3,.16,0,.7],["triangle",2,.08,0,.8]]},
+"Brass Lead":{filter:3000,release:.28,attack:.12,sustain:.85,bright:.6,vibrato:{rate:5.2,depth:7,delay:.15},breath:.4,partials:[["sawtooth",1,.45,-6,1],["sawtooth",1,.45,6,1],["sawtooth",2,.18,0,.9]]}
+};
+
+function noteFrequency(note){return 440*Math.pow(2,(note-69)/12);}
+function noteName(note){
+const names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+return names[((note%12)+12)%12]+(Math.floor(note/12)-1);
+}
+
+function noiseBufferFor(ac){
+let buffer=noiseBuffers.get(ac);
+if(buffer)return buffer;
+const length=Math.floor(ac.sampleRate);
+buffer=ac.createBuffer(1,length,ac.sampleRate);
+const data=buffer.getChannelData(0);
+for(let i=0;i<length;i++)data[i]=Math.random()*2-1;
+noiseBuffers.set(ac,buffer);
+return buffer;
+}
+
+// Deterministic pseudo-random generator (LCG): the room impulse and the
+// humanization jitter must sound the same on every load and every render,
+// so they never depend on Math.random.
+function seededRandom(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+
+// Deterministic humanization: the same step and bar always get the same
+// tiny timing and velocity variation, so live playback feels played by a
+// person and offline renders stay reproducible. Timing stays within ±3ms,
+// velocity within ±5%.
+function humanize(step,bar=0){
+const a=Math.sin(step*12.9898+bar*78.233)*43758.5453;
+const b=Math.sin(step*26.651+bar*11.135)*24634.6345;
+return{time:((a-Math.floor(a))-.5)*.006,velocity:1+((b-Math.floor(b))-.5)*.1};
+}
+
+function masterStyleTargets(style){
+if(style==="punch")return{eqHigh:1.5,threshold:-14,ratio:3,ceiling:-1};
+if(style==="warm")return{eqHigh:-1,threshold:-16,ratio:2.5,ceiling:-1};
+if(style==="loud")return{eqHigh:2,threshold:-9,ratio:6,ceiling:-.5};
+return{eqHigh:0,threshold:-18,ratio:2,ceiling:-1};
+}
+
+// Gentle tape warmth for the mix bus: a very mild tanh curve (drive 1.35),
+// just enough to take the digital edge off the summed mix without audible
+// distortion. Built once per AudioContext; the curve is fixed.
+function warmSaturationCurve(){
+const n=1024,out=new Float32Array(n),drive=1.35,scale=Math.tanh(drive);
+for(let i=0;i<n;i++){const x=i/(n-1)*2-1;out[i]=Math.tanh(x*drive)/scale;}
+return out;
+}
+
+// Master bus: input gain -> tape warmth -> presence shelf -> compressor ->
+// safety limiter -> output.
+// Returns null when the context cannot build it (test mocks), so callers fall
+// back to connecting straight to the destination.
+function getMasterBus(ac){
+if(typeof ac.createGain!=="function"||typeof ac.createDynamicsCompressor!=="function"||typeof ac.createBiquadFilter!=="function")return null;
+let bus=masterBuses.get(ac);
+if(bus)return bus;
+const input=ac.createGain();
+const eq=ac.createBiquadFilter();eq.type="highshelf";eq.frequency.value=8000;eq.gain.value=0;
+const comp=ac.createDynamicsCompressor();
+const limiter=ac.createDynamicsCompressor();
+const out=ac.createGain();
+if(typeof ac.createWaveShaper==="function"){
+const warm=ac.createWaveShaper();
+warm.curve=warmSaturationCurve();
+if(typeof warm.oversample!=="undefined")warm.oversample="4x";
+input.connect(warm);warm.connect(eq);
+}else{
+input.connect(eq);
+}
+eq.connect(comp);comp.connect(limiter);limiter.connect(out);out.connect(ac.destination);
+let analyser=null;
+if(typeof ac.createAnalyser==="function"){
+analyser=ac.createAnalyser();analyser.fftSize=2048;
+out.connect(analyser);
+}
+bus={input,output:out,eq,comp,limiter,analyser};
+masterBuses.set(ac,bus);
+return bus;
+}
+
+function applyMasterSettings(ac){
+const bus=getMasterBus(ac);
+if(!bus)return null;
+const t=masterStyleTargets(masterSettings.style);
+bus.input.gain.value=masterSettings.level;
+bus.eq.gain.value=t.eqHigh;
+bus.comp.threshold.value=t.threshold;bus.comp.ratio.value=t.ratio;
+bus.comp.attack.value=.01;bus.comp.release.value=.18;
+if(bus.comp.knee)bus.comp.knee.value=12;
+bus.limiter.threshold.value=masterSettings.limiter?t.ceiling:0;
+bus.limiter.ratio.value=masterSettings.limiter?20:1;
+bus.limiter.attack.value=.001;bus.limiter.release.value=.12;
+if(bus.limiter.knee)bus.limiter.knee.value=0;
+return bus;
+}
+
+function masterDestination(ac){
+const bus=applyMasterSettings(ac);
+return bus?bus.input:ac.destination;
+}
+
+// Beat bus: everything the drum pads and the instrument synth play goes
+// through here on its way to the master bus. The dry signal passes straight
+// through; a shared convolution room (one convolver per AudioContext) gives
+// beats and keys a real space to sit in. Per-hit room taps connect voices
+// to the room via beatRoomTap. Guarded: contexts without a convolver just
+// get the dry master destination.
+const beatBuses=new WeakMap();
+function beatDestination(ac){
+if(typeof ac.createGain!=="function"||typeof ac.createConvolver!=="function")return masterDestination(ac);
+let bus=beatBuses.get(ac);
+if(!bus){
+const dry=ac.createGain();dry.gain.value=1;
+const convolver=ac.createConvolver();
+convolver.buffer=makeImpulse(ac,1.8);
+const wet=ac.createGain();wet.gain.value=.16;
+const master=masterDestination(ac);
+dry.connect(master);
+convolver.connect(wet);wet.connect(master);
+bus={input:dry,convolver,wet,master};
+beatBuses.set(ac,bus);
+}
+return bus.input;
+}
+function beatRoomTap(ac,level){
+const bus=beatBuses.get(ac);
+if(!bus||typeof ac.createGain!=="function")return null;
+const tap=ac.createGain();tap.gain.value=Math.max(0,Math.min(1,level||0));
+tap.connect(bus.convolver);
+return tap;
+}
+
+// Instrument synth: partials through a lowpass that opens on attack and
+// closes over the hold, with a per-preset ADSR envelope. Soft hits sound
+// darker and hard hits brighter (velocity -> filter), high partials die
+// faster than the fundamental like real harmonics, and each preset adds its
+// own living detail: hammer thunk, Rhodes tremolo, brass breath and vibrato,
+// pad filter drift, and hard-hit harmonic bark.
+function synthNote(ac,preset,note,when,hold,velocity,destination){
+if(typeof ac.createOscillator!=="function"||typeof ac.createGain!=="function"||typeof ac.createBiquadFilter!=="function")return when;
+const table=INSTRUMENT_PRESETS[preset]||INSTRUMENT_PRESETS["Piano keys"];
+const hz=noteFrequency(note);
+const tail=table.release;
+const attack=table.attack;
+const end=when+Math.max(.025,hold)+tail;
+const vel=Math.max(0,Math.min(1,velocity||1));
+const level=vel*.24;
+const brightScale=.55+.65*vel*(table.bright??.6);
+const envelope=ac.createGain();
+const filter=ac.createBiquadFilter();
+filter.type="lowpass";filter.Q.value=.6;
+filter.frequency.setValueAtTime(Math.min(18000,table.filter*1.8*brightScale),when);
+filter.frequency.exponentialRampToValueAtTime(Math.max(40,table.filter*brightScale),when+Math.max(attack,hold));
+envelope.connect(filter);
+if(table.drive>0&&typeof ac.createWaveShaper==="function"){
+const shaper=ac.createWaveShaper();
+shaper.curve=saturationCurve(table.drive*60);
+if(typeof shaper.oversample!=="undefined")shaper.oversample="4x";
+filter.connect(shaper);shaper.connect(destination);
+}else{
+filter.connect(destination);
+}
+envelope.gain.setValueAtTime(0,when);
+envelope.gain.linearRampToValueAtTime(level,when+Math.min(attack,Math.max(.01,hold/2)));
+envelope.gain.exponentialRampToValueAtTime(Math.max(.0001,level*table.sustain),when+Math.max(attack,hold));
+envelope.gain.exponentialRampToValueAtTime(.0001,end);
+// Tremolo (Rhodes, organ): an LFO rides the note level.
+if(table.tremolo&&typeof ac.createOscillator==="function"){
+const lfo=ac.createOscillator();lfo.type="sine";lfo.frequency.value=table.tremolo.rate;
+const lfoGain=ac.createGain();lfoGain.gain.value=table.tremolo.depth*level;
+lfo.connect(lfoGain);lfoGain.connect(envelope.gain);
+lfo.start(when);lfo.stop(end+.005);
+}
+// Slow filter drift (strings, pads): the tone breathes while the note holds.
+if(table.filterLfo&&typeof ac.createOscillator==="function"){
+const lfo=ac.createOscillator();lfo.type="sine";lfo.frequency.value=table.filterLfo.rate;
+const lfoGain=ac.createGain();lfoGain.gain.value=table.filterLfo.depth;
+lfo.connect(lfoGain);lfoGain.connect(filter.frequency);
+lfo.start(when);lfo.stop(end+.005);
+}
+// Vibrato: one LFO shared by every partial, fading in after a short delay.
+let vibratoGain=null;
+if(table.vibrato&&typeof ac.createOscillator==="function"){
+const lfo=ac.createOscillator();lfo.type="sine";lfo.frequency.value=table.vibrato.rate;
+vibratoGain=ac.createGain();
+vibratoGain.gain.setValueAtTime(0,when);
+vibratoGain.gain.linearRampToValueAtTime(table.vibrato.depth,when+(table.vibrato.delay??.15));
+lfo.connect(vibratoGain);
+lfo.start(when);lfo.stop(end+.005);
+}
+const allPartials=(table.partials||[]).concat((table.velPartials||[]).map(p=>[p[0],p[1],p[2]*vel*vel,p[3]??0,p[4]??1])).filter(p=>p[2]>.0001);
+for(const [type,multiple,amount,detune=0,decay=1] of allPartials){
+const oscillator=ac.createOscillator();
+const voiceGain=ac.createGain();
+oscillator.type=type;
+if(table.glide){
+oscillator.frequency.setValueAtTime(hz*multiple*table.glide,when);
+oscillator.frequency.exponentialRampToValueAtTime(hz*multiple,when+.08);
+}else{
+oscillator.frequency.value=hz*multiple;
+}
+oscillator.detune.value=detune;
+if(vibratoGain)vibratoGain.connect(oscillator.detune);
+// High partials die faster than the fundamental, like real harmonics.
+voiceGain.gain.setValueAtTime(amount,when);
+voiceGain.gain.exponentialRampToValueAtTime(.0001,when+Math.max(.05,(end-when)*Math.max(.05,Math.min(1,decay))));
+oscillator.connect(voiceGain);voiceGain.connect(envelope);
+oscillator.start(when);oscillator.stop(end+.005);
+}
+// Hammer thunk / breath: a short burst of filtered noise at the attack.
+const attackNoise=table.thunk||table.breath||0;
+if(attackNoise>0&&typeof ac.createBufferSource==="function"){
+const noise=ac.createBufferSource();
+noise.buffer=noiseBufferFor(ac);noise.loop=true;
+const noiseFilter=ac.createBiquadFilter();
+noiseFilter.type="bandpass";
+noiseFilter.frequency.value=table.breath?2800:2500;
+noiseFilter.Q.value=1;
+const noiseGain=ac.createGain();
+const noiseDecay=table.breath?.12:.02;
+noiseGain.gain.setValueAtTime(level*attackNoise*.5,when);
+noiseGain.gain.exponentialRampToValueAtTime(.0001,when+noiseDecay);
+noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(destination);
+noise.start(when);noise.stop(when+noiseDecay+.01);
+}
+// Room: the voice also feeds the shared beat room.
+const roomTap=beatRoomTap(ac,.4);
+if(roomTap)filter.connect(roomTap);
+return end;
+}
+
 const padNames=[
 "Kick","Snare","Closed Hat","Open Hat",
 "Clap","Tom","Rim","Shaker",
@@ -364,15 +977,78 @@ const padNames=[
 const pads=padNames.map((name,i)=>({
 name,
 buffer:null,
+volume:1,
+pan:0,
+velocity:Array.from({length:16},()=>1),
 pattern:Array.from({length:16},(_,step)=>
 i===0?step%4===0:
 i===1?step===4||step===12:
 i===2?step%2===0:false)
 }));
 
+// STARRISE_COMPAT: capability checks + graceful fallbacks (phones, tablets,
+// computers, smart TVs). Helpers are pure and testable; none of them throws
+// on an unknown browser — a missing API degrades to a plain message.
+function audioSupport(){
+const Ctor=((typeof AudioContext!=="undefined"&&AudioContext)||(typeof window!=="undefined"&&(window.AudioContext||window.webkitAudioContext)))||null;
+return{available:!!Ctor,reason:Ctor?"":"Audio playback is not supported in this browser. Try a newer browser or device."};
+}
+function offlineAudioSupport(){
+const Ctor=((typeof OfflineAudioContext!=="undefined"&&OfflineAudioContext)||(typeof window!=="undefined"&&(window.OfflineAudioContext||window.webkitOfflineAudioContext)))||null;
+return{available:!!Ctor,reason:Ctor?"":"Export is not supported in this browser. Try a newer browser to export WAV files."};
+}
+function createOfflineContext(channels,length,sampleRate){
+const support=offlineAudioSupport();
+if(!support.available)throw Error(support.reason);
+const Ctor=(typeof OfflineAudioContext!=="undefined"&&OfflineAudioContext)||window.OfflineAudioContext||window.webkitOfflineAudioContext;
+return new Ctor(channels,length,sampleRate);
+}
+function micSupport(){
+if(typeof navigator==="undefined"||!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function")return{available:false,reason:"no-api"};
+return{available:true,reason:""};
+}
+function micErrorMessage(error){
+const name=error&&error.name;
+if(name==="NotFoundError"||name==="OverconstrainedError")return"No microphone was found on this device. Recording is not available here, but you can still play, mix, and make beats.";
+if(name==="NotAllowedError"||name==="SecurityError")return"Microphone access was blocked. Allow microphone access in your browser settings to record, or import audio instead.";
+if(name==="NotReadableError"||name==="AbortError")return"The microphone is busy in another app or tab. Close it and try again, or import audio instead.";
+return error&&error.message?error.message:"Microphone recording is not available in this browser.";
+}
+function micErrorIsPermanent(error){
+const name=error&&error.name;
+return name==="NotFoundError"||name==="OverconstrainedError";
+}
+async function decodeAudioBytes(ac,bytes){
+if(!ac||typeof ac.decodeAudioData!=="function")throw Error("This browser cannot decode audio files. Try a newer browser, or record instead.");
+return ac.decodeAudioData(bytes);
+}
+function safeLocalGet(key){
+try{return localStorage.getItem(key);}catch(error){return null;}
+}
+// micUnavailable latches only when a recording attempt proves there is no
+// microphone (e.g. most smart TVs). The live micSupport() check covers
+// browsers with no mic API at all.
+let micUnavailable=false;
+function updateMicNote(){
+const note=$("micNote");
+if(!note)return;
+if(micUnavailable||!micSupport().available){
+note.hidden=false;
+note.textContent="This device cannot record audio (no microphone found). You can still play, mix, and make beats — and import audio to work with.";
+}else{
+note.hidden=true;
+note.textContent="";
+}
+}
+function updateMicAvailability(){
+updateMicNote();
+refreshRecordButton();
+}
 function getContext(){
 if(!audioContext){
-audioContext=new (window.AudioContext||window.webkitAudioContext)();
+const Ctor=(typeof AudioContext!=="undefined"&&AudioContext)||window.AudioContext||window.webkitAudioContext;
+if(!Ctor)throw Error("Audio playback is not supported in this browser. Try a newer browser or device.");
+audioContext=new Ctor();
 }
 return audioContext;
 }
@@ -388,12 +1064,70 @@ const track={
 id:nextTrackId++,
 name,buffer,type,offset,
 trimStart:0,trimEnd:null,
-volume:1,pan:0,mute:false,
-eq:0,compression:0,reverb:0,delay:0,highpass:80,presence:0,deess:0
+volume:1,pan:0,mute:false,solo:false,
+eq:0,eqLow:0,eqMid:0,eqHigh:0,compression:0,reverb:0,delay:0,highpass:80,presence:0,deess:0,
+chorus:0,chorusRate:1.2,chorusDepth:4,saturation:0,width:100,pingpong:false,
+delayTime:.25,delayFb:.25,reverbDecay:1.5,compKnee:6,compMakeup:0
 };
 tracks.push(track);
 renderTracks();
 return track;
+}
+
+function uniqueTrackName(base){
+const clean=String(base||"").trim().slice(0,200)||"New Track";
+if(!tracks.some(t=>t.name===clean))return clean;
+let n=2;
+while(tracks.some(t=>t.name===clean+" "+n))n++;
+return clean+" "+n;
+}
+
+function makeEmptyTrack(name,type="vocal"){
+const track={
+id:nextTrackId++,
+name:uniqueTrackName(name),buffer:null,type:["audio","vocal","beat"].includes(type)?type:"vocal",offset:0,
+trimStart:0,trimEnd:null,
+volume:1,pan:0,mute:false,solo:false,
+eq:0,eqLow:0,eqMid:0,eqHigh:0,compression:0,reverb:0,delay:0,highpass:80,presence:0,deess:0,
+chorus:0,chorusRate:1.2,chorusDepth:4,saturation:0,width:100,pingpong:false,
+delayTime:.25,delayFb:.25,reverbDecay:1.5,compKnee:6,compMakeup:0
+};
+tracks.push(track);
+return track;
+}
+
+// STARRISE_MULTI_TRACK_RECORDING: named empty slots, one armed at a time.
+// Armed state is session-only and never saved in a project.
+function addEmptyTrack(name,type="vocal"){
+if(!canEditTrack())return null;
+const track=makeEmptyTrack(name,type);
+rememberTrackEdit({kind:"add",id:track.id});
+armedTrackId=track.id;
+renderTracks();
+status(track.name+" track added and armed. Tap Record Vocal to fill it.");
+return track;
+}
+
+function armTrack(track){
+if(recording||projectBusy){status("Stop recording before arming a track.");return false;}
+armedTrackId=armedTrackId===track.id?null:track.id;
+renderTracks();
+status(armedTrackId?track.name+" is armed — the next take records onto it.":"No track armed. The next take starts a new track.");
+return true;
+}
+
+function renameTrack(track,name){
+const clean=String(name).trim().slice(0,200)||"Audio track";
+if(clean===track.name)return false;
+return editTrack(track,{name:clean,offset:track.offset,trimStart:track.trimStart,trimEnd:track.trimEnd});
+}
+
+function refreshRecordButton(){
+const button=$("recordVocal");
+if(!button)return;
+const armed=tracks.find(t=>t.id===armedTrackId);
+button.textContent=armed?"Record onto "+armed.name:"Record Vocal";
+if(micUnavailable||!micSupport().available)button.disabled=true;
 }
 
 function drawWave(canvas,buffer,startFrame=0,endFrame=buffer?.length||0){
@@ -428,9 +1162,10 @@ playing=false;
 
 function stopBeat(){
 if(beatTimer){
-clearTimeout(beatTimer);
+clearInterval(beatTimer);
 beatTimer=null;
 }
+document.querySelectorAll(".steps .step.is-playing").forEach(el=>el.classList.remove("is-playing"));
 }
 
 function stopAll(){
@@ -453,22 +1188,48 @@ status("Playback finished.");
 }
 }
 
+// Room impulse: stereo-decorrelated noise with an exponential decay, a
+// progressive lowpass (highs die faster than lows, like air absorption in
+// a real room), and early-reflection taps. Deterministic: the same seed
+// always gives the same room, so renders are reproducible and tests can
+// pin the shape. This is a real space, not the flat delay reverb.
 function makeImpulse(ac,seconds=1.5){
-const length=Math.floor(ac.sampleRate*seconds);
+const length=Math.max(1,Math.floor(ac.sampleRate*seconds));
 const impulse=ac.createBuffer(2,length,ac.sampleRate);
+const taps=[0,.011,.023,.041,.067];
 for(let channel=0;channel<2;channel++){
 const data=impulse.getChannelData(channel);
+const rand=seededRandom(1234567+channel*7919);
+let lp=0;
 for(let i=0;i<length;i++){
-data[i]=(Math.random()*2-1)*Math.pow(1-i/length,2.5);
+const t=i/length;
+const env=Math.exp(-3.2*t)*Math.pow(1-t,2);
+const x=(rand()*2-1)*env;
+// One-pole lowpass that tightens over time: early reflections stay bright,
+// the tail goes dark.
+const a=.6-.5*t;
+lp+=(x-lp)*a;
+data[i]=lp*1.7;
 }
+taps.forEach((delay,ti)=>{
+const at=Math.floor(delay*ac.sampleRate);
+if(at<length)data[at]+=(ti%2?.35:.45)*(channel?.8:1)*(1-ti/taps.length);
+});
 }
 return impulse;
+}
+
+// Tanh saturation curve (same shape as the studio-audio module).
+function saturationCurve(amount){
+const n=1024,out=new Float32Array(n),drive=1+amount/100*12,scale=Math.tanh(drive);
+for(let i=0;i<n;i++){const x=i/(n-1)*2-1;out[i]=amount?Math.tanh(x*drive)/scale:x;}
+return out;
 }
 
 // STARRISE_VOCAL_FX_AB_V1
 const studioFxBypass = new Set();
 
-function connectTrack(track,ac,destination){
+function connectTrack(track,ac,destination,meterTap){
 const source=ac.createBufferSource();
 source.buffer=track.buffer;
 
@@ -486,11 +1247,21 @@ if(studioFxBypass.has(track.id)){
 const gain=ac.createGain();
 gain.gain.value=track.volume;
 
-const eq=ac.createBiquadFilter();
-eq.type="highshelf";
-eq.frequency.value=2500;
-eq.gain.value=track.eq;
+const eqLow=ac.createBiquadFilter();
+eqLow.type="lowshelf";
+eqLow.frequency.value=160;
+eqLow.gain.value=track.eqLow??0;
 
+const eqMid=ac.createBiquadFilter();
+eqMid.type="peaking";
+eqMid.frequency.value=1200;
+eqMid.Q.value=.9;
+eqMid.gain.value=track.eqMid??0;
+
+const eqHigh=ac.createBiquadFilter();
+eqHigh.type="highshelf";
+eqHigh.frequency.value=8000;
+eqHigh.gain.value=track.eqHigh??track.eq??0;
 
 const highpass=ac.createBiquadFilter();
 highpass.type="highpass";
@@ -515,73 +1286,213 @@ compressor.threshold.value=-6-comp*30;
 compressor.ratio.value=1+comp*7;
 compressor.attack.value=.01;
 compressor.release.value=.2;
+if(compressor.knee)compressor.knee.value=track.compKnee??6;
+
+const makeup=ac.createGain();
+makeup.gain.value=Math.pow(10,(track.compMakeup??0)/20);
 
 const pan=ac.createStereoPanner();
 pan.pan.value=track.pan;
 
 source.connect(highpass);
-highpass.connect(eq);
-eq.connect(presence);
+highpass.connect(eqLow);
+eqLow.connect(eqMid);
+eqMid.connect(eqHigh);
+eqHigh.connect(presence);
 presence.connect(sibilance);
 sibilance.connect(compressor);
-compressor.connect(gain);
+compressor.connect(makeup);
+
+// Saturation / distortion insert (guarded: the test mock has no WaveShaper).
+let afterComp=makeup;
+if((track.saturation??0)>0&&typeof ac.createWaveShaper==="function"){
+const shaper=ac.createWaveShaper();
+shaper.curve=saturationCurve(track.saturation);
+if(typeof shaper.oversample!=="undefined")shaper.oversample="4x";
+makeup.connect(shaper);
+afterComp=shaper;
+}
+afterComp.connect(gain);
+
+// Chorus send: modulated delay with an LFO (guarded: needs an oscillator).
+if((track.chorus??0)>0&&typeof ac.createOscillator==="function"&&typeof ac.createDelay==="function"){
+const chorusDelay=ac.createDelay(.05);
+chorusDelay.delayTime.value=.008+(track.chorusDepth??4)/1000;
+const chorusLfo=ac.createOscillator();
+chorusLfo.type="sine";
+chorusLfo.frequency.value=track.chorusRate??1.2;
+const lfoGain=ac.createGain();
+lfoGain.gain.value=(track.chorusDepth??4)/1000;
+chorusLfo.connect(lfoGain);
+lfoGain.connect(chorusDelay.delayTime);
+const chorusWet=ac.createGain();
+chorusWet.gain.value=track.chorus/100*.6;
+afterComp.connect(chorusDelay);
+chorusDelay.connect(chorusWet);
+chorusWet.connect(gain);
+chorusLfo.start();
+}
+
+// Track volume, then an optional Haas-style stereo widener, then pan.
 gain.connect(pan);
-pan.connect(destination);
+if(meterTap)gain.connect(meterTap);
+let out=pan;
+if((track.width??100)!==100&&typeof ac.createChannelSplitter==="function"&&typeof ac.createChannelMerger==="function"&&typeof ac.createDelay==="function"){
+const splitter=ac.createChannelSplitter(2);
+const merger=ac.createChannelMerger(2);
+const wideDelay=ac.createDelay(.02);
+wideDelay.delayTime.value=Math.max(0,Math.min(.012,((track.width??100)-100)/100*.012));
+pan.disconnect();
+pan.connect(splitter);
+splitter.connect(merger,0,0);
+splitter.connect(wideDelay,1);
+wideDelay.connect(merger,0,1);
+out=merger;
+}
+out.connect(destination);
 
 if(track.reverb>0){
 const convolver=ac.createConvolver();
-convolver.buffer=makeImpulse(ac);
+convolver.buffer=makeImpulse(ac,Math.max(.2,Math.min(5,track.reverbDecay??1.5)));
+const damping=ac.createBiquadFilter();
+damping.type="lowpass";
+damping.frequency.value=5500;
 const wet=ac.createGain();
 wet.gain.value=track.reverb/100*.55;
-compressor.connect(convolver);
-convolver.connect(wet);
+afterComp.connect(convolver);
+convolver.connect(damping);
+damping.connect(wet);
 wet.connect(gain);
 }
 
 if(track.delay>0){
-const delay=ac.createDelay(2);
-delay.delayTime.value=.25;
-const feedback=ac.createGain();
-feedback.gain.value=.25;
 const wet=ac.createGain();
 wet.gain.value=track.delay/100*.45;
-compressor.connect(delay);
+if(track.pingpong){
+const delayL=ac.createDelay(2);
+const delayR=ac.createDelay(2);
+const time=Math.max(.05,Math.min(1.5,track.delayTime??.25));
+delayL.delayTime.value=time;
+delayR.delayTime.value=time;
+const feedback=ac.createGain();
+feedback.gain.value=Math.max(0,Math.min(.75,track.delayFb??.25));
+const feedback2=ac.createGain();
+feedback2.gain.value=Math.max(0,Math.min(.75,track.delayFb??.25));
+const panL=ac.createStereoPanner();panL.pan.value=-.8;
+const panR=ac.createStereoPanner();panR.pan.value=.8;
+afterComp.connect(delayL);
+afterComp.connect(delayR);
+delayL.connect(panL);delayR.connect(panR);
+panL.connect(wet);panR.connect(wet);
+delayL.connect(feedback);feedback.connect(delayR);
+delayR.connect(feedback2);feedback2.connect(delayL);
+}else{
+const delay=ac.createDelay(2);
+delay.delayTime.value=Math.max(.05,Math.min(1.5,track.delayTime??.25));
+const feedback=ac.createGain();
+feedback.gain.value=Math.max(0,Math.min(.75,track.delayFb??.25));
+afterComp.connect(delay);
 delay.connect(wet);
-wet.connect(gain);
 delay.connect(feedback);
 feedback.connect(delay);
+}
+wet.connect(gain);
 }
 
 return source;
 }
 
-function scheduleTrack(track,ac,start,destination,position=0){
+function scheduleTrack(track,ac,start,destination,position=0,meterTap,ignoreSolo=false){
 if(track.mute)return;
+if(!ignoreSolo&&tracks.some(t=>t.solo)&&!track.solo)return;
 const clip=clipRange(track);
 const skipped=Math.max(0,position-track.offset);
 if(skipped>=clip.duration)return;
-const source=connectTrack(track,ac,destination);
+const source=connectTrack(track,ac,destination,meterTap);
 source.start(start+Math.max(0,track.offset-position),clip.start+skipped,clip.duration-skipped);
 addSource(source,ac);
 }
 
+// Peak (0-1) from an analyser, or null when it cannot be read.
+function analyserPeak(analyser){
+if(!analyser||typeof analyser.getByteTimeDomainData!=="function")return null;
+const data=new Uint8Array(analyser.fftSize||256);
+analyser.getByteTimeDomainData(data);
+let peak=0;
+for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]-128)/128);
+return peak;
+}
+function dbString(peak){
+if(!peak||peak<=0)return "-inf dB";
+return (20*Math.log10(peak)).toFixed(1)+" dB";
+}
+
+// Live meter loop: master peak/hold/clip + per-track meters, while playing.
+function startMeterLoop(ac){
+if(typeof requestAnimationFrame!=="function")return;
+const bus=masterBuses.get(ac);
+if(!bus||!bus.analyser)return;
+const step=()=>{
+if(!playing)return;
+const peak=analyserPeak(bus.analyser);
+if(peak!==null){
+masterPeakHold=Math.max(peak,masterPeakHold*.96);
+if(peak>=.99)masterClip=true;
+const fill=$("masterMeterFill"),text=$("masterMeterText");
+if(fill)fill.style.width=Math.min(100,peak*100)+"%";
+if(text)text.textContent=dbString(peak);
+const peakFill=$("masterPeakFill"),peakText=$("masterPeakText");
+if(peakFill)peakFill.style.width=Math.min(100,masterPeakHold*100)+"%";
+if(peakText)peakText.textContent=dbString(masterPeakHold);
+const dot=$("masterClipDot");
+if(dot)dot.classList.toggle("on",masterClip);
+const readout=$("masterReadout");
+if(readout)readout.textContent="Loudness: "+dbString(masterPeakHold)+" · Ceiling: -1 dBFS · Limiter "+(masterSettings.limiter?"on":"off");
+}
+for(const [id,analyser] of trackAnalysers){
+const tPeak=analyserPeak(analyser);
+if(tPeak===null)continue;
+document.querySelectorAll('[data-track-meter="'+id+'"]').forEach(el=>{
+el.style.width=Math.min(100,tPeak*100)+"%";
+const dot=el.closest('.strip-meter')?.querySelector('.clip-dot');
+if(dot)dot.classList.toggle('on',tPeak>=.99);
+});
+}
+requestAnimationFrame(step);
+};
+requestAnimationFrame(step);
+}
+
 function sessionDuration(){
-return Math.max(0,...tracks.map(t=>t.offset+clipRange(t).duration));
+return Math.max(0,...tracks.filter(t=>t.buffer).map(t=>t.offset+clipRange(t).duration));
 }
 
 async function playSession(){
 if(recording)return status("Stop recording first.");
 if(!tracks.length)return status("Add a beat or record audio first.");
 if(tracks.every(track=>track.mute))return status("All tracks are muted. Unmute a track to play the session.");
+if(!tracks.some(track=>track.buffer))return status("No audio on any track yet — record or import audio first.");
 
-const ac=await ready();
+let ac;
+try{ac=await ready();}catch(e){return status(e.message);}
 stopAll();
 playing=true;
 playbackStart=ac.currentTime+.12;
+masterPeakHold=0;masterClip=false;
+const dot=$("masterClipDot");
+if(dot)dot.classList.remove("on");
+trackAnalysers.clear();
+const destination=masterDestination(ac);
 
 tracks.forEach(track=>{
-scheduleTrack(track,ac,playbackStart,ac.destination);
+let tap=null;
+if(typeof ac.createAnalyser==="function"){
+tap=ac.createAnalyser();tap.fftSize=256;
+trackAnalysers.set(track.id,tap);
+}
+scheduleTrack(track,ac,playbackStart,destination,0,tap);
 });
+startMeterLoop(ac);
 
 status("Playing session.");
 }
@@ -596,10 +1507,20 @@ box.replaceChildren();
 pads.forEach((pad,i)=>{
 const button=document.createElement("button");
 button.className="pad"+(selectedPad===i?" selected":"");
-button.textContent=pad.name;
+const label=document.createElement("span");
+label.textContent=pad.name;
+button.append(label);
+const sub=document.createElement("small");
+const parts=[];
+if(pad.oneShot)parts.push(pad.oneShot.kind==="drum"?pad.oneShot.kit+" · "+padNames[pad.oneShot.index]:pad.oneShot.preset+" "+noteName(pad.oneShot.note));
+if((pad.volume??1)!==1)parts.push("Vol "+Math.round((pad.volume??1)*100)+"%");
+if((pad.pan??0)!==0)parts.push(pad.pan>0?"Pan R"+Math.round(pad.pan*100):"Pan L"+Math.round(-pad.pan*100));
+if(parts.length)sub.textContent=parts.join(" · ");
+button.append(sub);
 button.onclick=async()=>{
 selectedPad=i;
 renderPads();
+refreshPadControls();
 await playPad(i);
 };
 box.append(button);
@@ -621,65 +1542,427 @@ row.append(name);
 
 pad.pattern.forEach((active,step)=>{
 const button=document.createElement("button");
-button.className="step"+(active?" on":"");
-button.title=pad.name+" step "+(step+1);
-button.onclick=()=>{
+const vel=pad.velocity[step]??1;
+button.className="step"+(active?" on":"")+(step%4===0?" bar":"")+(active&&vel<.4?" vel-soft":active&&vel<.8?" vel-med":"");
+button.dataset.step=String(step);
+button.title=pad.name+" step "+(step+1)+(active?" · velocity "+Math.round(vel*100)+"%":"")+" (Shift-click an on step to change velocity)";
+button.onclick=event=>{
+if(active&&event.shiftKey){
+const current=pad.velocity[step]??1;
+pad.velocity[step]=current>=1?.65:current>=.65?.35:1;
+}else{
 pad.pattern[step]=!pad.pattern[step];
+if(pad.pattern[step]){
+const velInput=$("padVelocity");
+pad.velocity[step]=velInput?Number(velInput.value):1;
+}
+}
 renderSequencer();
 };
 row.append(button);
 });
+
 box.append(row);
 });
 }
 
-function synthDrum(ac,index,time,destination){
+// STARRISE_PRO_UPGRADE: one-tap FX chains, built-in one-shots, instruments.
+const FX_CHAINS={
+"Radio Vocal":{highpass:100,presence:4,deess:45,eqHigh:3,compression:55,reverb:14,delay:6,chorus:0,saturation:0,width:110},
+"Trap 808":{highpass:60,presence:1,deess:10,eqLow:4,eqMid:-1,eqHigh:2,compression:45,reverb:6,delay:0,saturation:12,width:120},
+"Lo-Fi Warmth":{highpass:70,presence:-1,deess:20,eqLow:2,eqMid:1,eqHigh:-3,compression:35,reverb:26,delay:12,saturation:18,width:90}
+};
+
+const ONESHOTS=[
+{name:"808 Kick",desc:"Trap 808 · deep sub",kind:"drum",kit:"Trap 808",index:0},
+{name:"Trap Snare",desc:"Trap 808 · snap",kind:"drum",kit:"Trap 808",index:1},
+{name:"Lo-Fi Kick",desc:"Lo-Fi Dust · soft",kind:"drum",kit:"Lo-Fi Dust",index:0},
+{name:"Afro Shaker",desc:"Afrobeats · drive",kind:"drum",kit:"Afrobeats",index:7},
+{name:"Classic Clap",desc:"Classic · handclap",kind:"drum",kit:"Classic",index:4},
+{name:"Rim Shot",desc:"Classic · rim",kind:"drum",kit:"Classic",index:6},
+{name:"Sub Bass C2",desc:"808 Bass · note C2",kind:"note",preset:"808 Bass",note:36},
+{name:"Electric Piano C4",desc:"Rhodes-style · note C4",kind:"note",preset:"Electric Piano",note:60},
+{name:"Brass Stab C5",desc:"Brass Lead · note C5",kind:"note",preset:"Brass Lead",note:72},
+{name:"Warm Pad C4",desc:"Warm pad · note C4",kind:"note",preset:"Warm pad",note:60},
+{name:"Pluck C5",desc:"Pluck · note C5",kind:"note",preset:"Pluck",note:72},
+{name:"Organ C4",desc:"Organ · note C4",kind:"note",preset:"Organ",note:60}
+];
+
+function refreshPadControls(){
+const pad=pads[selectedPad];
+const name=$("padControlName");if(name)name.textContent=pad.name;
+const vol=$("padVolume");if(vol)vol.value=String(pad.volume??1);
+const pan=$("padPan");if(pan)pan.value=String(pad.pan??0);
+}
+
+function applyGroove(name){
+const groove=GROOVES[name];
+if(!groove)return;
+currentKit=groove.kit;
+const kitSelect=$("beatKit");if(kitSelect)kitSelect.value=groove.kit;
+$("bpm").value=String(groove.bpm);
+pads.forEach(p=>{p.pattern.fill(false);p.velocity.fill(1);});
+for(const [padIndex,steps] of Object.entries(groove.steps)){
+const pad=pads[Number(padIndex)];
+if(!pad)continue;
+steps.forEach(step=>{pad.pattern[step]=true;});
+}
+instrumentState.preset=groove.instrument;
+const presetSelect=$("instrumentPreset");if(presetSelect)presetSelect.value=groove.instrument;
+renderPads();renderSequencer();renderInstrumentSequencer();refreshPadControls();
+status("Loaded the "+name+" groove ("+groove.kit+" kit, "+groove.bpm+" BPM).");
+}
+
+const KEYBOARD_NOTES=[0,1,2,3,4,5,6,7,8,9,10,11];
+function renderInstrumentKeyboard(){
+const box=$("instrumentKeyboard");
+if(!box)return;
+box.replaceChildren();
+const base=60+(instrumentState.octave-4)*12;
+for(const semitone of KEYBOARD_NOTES){
+const midi=base+semitone;
+const black=[1,3,6,8,10].includes(semitone);
+const button=document.createElement("button");
+button.type="button";
+button.className="key "+(black?"black":"white");
+button.textContent=noteName(midi);
+button.dataset.note=String(midi);
+button.onpointerdown=async event=>{
+event.preventDefault();
+button.classList.add("active");
+const noteSelect=$("instrumentNote");if(noteSelect)noteSelect.value=String(midi);
+try{
+const ac=await ready();
+synthNote(ac,instrumentState.preset,midi,ac.currentTime,.6,1,beatDestination(ac));
+}catch(e){status(e.message);}
+};
+const clear=()=>button.classList.remove("active");
+button.onpointerup=clear;button.onpointerleave=clear;button.onpointercancel=clear;
+box.append(button);
+}
+}
+
+function renderInstrumentSequencer(){
+const box=$("instrumentSequencer");
+if(!box)return;
+box.replaceChildren();
+const row=document.createElement("div");
+row.className="steps";
+const name=document.createElement("div");
+name.className="name";
+name.textContent=instrumentState.preset;
+row.append(name);
+instrumentState.steps.forEach((cell,step)=>{
+const button=document.createElement("button");
+button.className="step"+(cell?" on":"")+(step%4===0?" bar":"")+(cell&&cell.velocity<.4?" vel-soft":cell&&cell.velocity<.8?" vel-med":"");
+button.dataset.step=String(step);
+button.title=cell?noteName(cell.note)+" step "+(step+1):"Melody step "+(step+1);
+button.textContent=cell?noteName(cell.note):"";
+button.onclick=event=>{
+if(cell&&event.shiftKey){
+const next=cell.velocity>=1?.65:cell.velocity>=.65?.35:1;
+instrumentState.steps[step]={...cell,velocity:next};
+}else if(cell){
+instrumentState.steps[step]=null;
+}else{
+const noteSelect=$("instrumentNote");
+const note=noteSelect?Number(noteSelect.value):60;
+const velInput=$("padVelocity");
+instrumentState.steps[step]={note,velocity:velInput?Number(velInput.value):1};
+}
+renderInstrumentSequencer();
+};
+row.append(button);
+});
+box.append(row);
+}
+
+function populateInstrumentNotes(){
+const select=$("instrumentNote");
+if(!select)return;
+select.replaceChildren();
+for(let midi=48;midi<=71;midi++){
+const option=document.createElement("option");
+option.value=String(midi);
+option.textContent=noteName(midi);
+if(midi===60)option.selected=true;
+select.append(option);
+}
+}
+
+async function previewInstrument(){
+try{
+const ac=await ready();
+const bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
+const stepSeconds=60/bpm/4;
+const destination=beatDestination(ac);
+const start=ac.currentTime+.05;
+instrumentState.steps.forEach((cell,step)=>{
+if(!cell)return;
+synthNote(ac,instrumentState.preset,cell.note,start+step*stepSeconds,stepSeconds*.9,cell.velocity,destination);
+});
+status("Previewing melody.");
+}catch(e){status(e.message);}
+}
+
+function renderOneshotBrowser(){
+const box=$("oneshotBrowser");
+if(!box)return;
+box.replaceChildren();
+ONESHOTS.forEach(sound=>{
+const card=document.createElement("div");
+card.className="oneshot";
+const title=document.createElement("strong");
+title.textContent=sound.name;
+const desc=document.createElement("small");
+desc.textContent=sound.desc;
+const preview=document.createElement("button");
+preview.type="button";
+preview.textContent="Preview";
+preview.onclick=async()=>{
+try{
+const ac=await ready();
+const destination=beatDestination(ac);
+if(sound.kind==="drum")synthDrum(ac,sound.index,ac.currentTime,destination,1,sound.kit);
+else synthNote(ac,sound.preset,sound.note,ac.currentTime,.6,1,destination);
+}catch(e){status(e.message);}
+};
+const assign=document.createElement("button");
+assign.type="button";
+assign.className="secondary";
+assign.textContent="Add to selected pad";
+assign.onclick=()=>{
+const pad=pads[selectedPad];
+pad.oneShot=sound.kind==="drum"?{kind:"drum",kit:sound.kit,index:sound.index}:{kind:"note",preset:sound.preset,note:sound.note};
+renderPads();refreshPadControls();
+status(sound.name+" assigned to "+pad.name+".");
+};
+card.append(title,desc,preview,assign);
+box.append(card);
+});
+}
+
+// Wire the new Beat Lab, instrument, loop browser, and master controls.
+(function wireStudioPro(){
+const kitSelect=$("beatKit");
+if(kitSelect)kitSelect.onchange=event=>{
+currentKit=event.target.value;
+renderPads();
+status(currentKit+" kit selected.");
+};
+const swing=$("beatSwing");
+if(swing)swing.oninput=event=>{
+swingPct=Number(event.target.value);
+const label=$("beatSwingValue");if(label)label.textContent=swingPct+"%";
+};
+const vol=$("padVolume");
+if(vol)vol.oninput=event=>{pads[selectedPad].volume=Number(event.target.value);renderPads();};
+const pan=$("padPan");
+if(pan)pan.oninput=event=>{pads[selectedPad].pan=Number(event.target.value);};
+document.querySelectorAll("[data-groove]").forEach(button=>{
+button.onclick=()=>applyGroove(button.dataset.groove);
+});
+const presetSelect=$("instrumentPreset");
+if(presetSelect)presetSelect.onchange=event=>{
+instrumentState.preset=event.target.value;
+renderInstrumentKeyboard();renderInstrumentSequencer();
+};
+const octaveSelect=$("instrumentOctave");
+if(octaveSelect)octaveSelect.onchange=event=>{
+instrumentState.octave=Number(event.target.value);
+renderInstrumentKeyboard();
+};
+const clearMelody=$("clearInstrument");
+if(clearMelody)clearMelody.onclick=()=>{
+instrumentState.steps.fill(null);
+renderInstrumentSequencer();
+status("Melody cleared.");
+};
+const previewMelody=$("previewInstrument");
+if(previewMelody)previewMelody.onclick=previewInstrument;
+const masterLevel=$("masterLevel");
+if(masterLevel)masterLevel.oninput=event=>{masterSettings.level=Number(event.target.value);};
+const masterLimiter=$("masterLimiter");
+if(masterLimiter)masterLimiter.onchange=event=>{masterSettings.limiter=event.target.checked;};
+const masterStyle=$("masterStyle");
+if(masterStyle)masterStyle.onchange=event=>{masterSettings.style=event.target.value;};
+populateInstrumentNotes();
+renderInstrumentKeyboard();
+renderInstrumentSequencer();
+renderOneshotBrowser();
+refreshPadControls();
+})();
+
+// Layered drum synthesis: tone body + noise layer + kit character, per the
+// selected kit. velocity 0-1 scales the hit; pad volume/pan are applied in
+// playPadAt. Every layer's envelope ends at or before the pad decay, so the
+// pad's decay still defines the hit length. The body voice is always built
+// first, with its type and start frequency taken straight from the pad.
+function synthDrum(ac,index,time,destination,velocity=1,kitName){
+const kit=DRUM_KITS[kitName||currentKit]||DRUM_KITS.Classic;
+const params=kit[index]||{type:"perc",osc:"triangle",freq:280+index*45,end:280+index*45,decay:.1,level:.4};
+const style=DRUM_KIT_STYLE[kitName||currentKit]||{};
+const level=Math.max(0,Math.min(1,velocity))*params.level;
+const decay=params.decay;
+
+// One oscillator voice: pitch envelope + gain envelope, ending by `dur`.
+function tone(type,freq,endFreq,peak,when,dur){
 const oscillator=ac.createOscillator();
 const gain=ac.createGain();
-
-const kick=index===0;
-const snare=index===1||index===4;
-const hat=index===2||index===3;
-
-oscillator.type=kick?"sine":snare?"triangle":"square";
-
-const frequency=kick?145:snare?185:hat?6500:280+index*45;
-const length=kick?.3:hat?.06:.13;
-
-oscillator.frequency.setValueAtTime(frequency,time);
-
-if(kick){
-oscillator.frequency.exponentialRampToValueAtTime(45,time+.25);
+oscillator.type=type;
+oscillator.frequency.setValueAtTime(freq,when);
+if(endFreq&&endFreq!==freq)oscillator.frequency.exponentialRampToValueAtTime(Math.max(20,endFreq),when+Math.min(.25,dur));
+gain.gain.setValueAtTime(.0001,when);
+gain.gain.exponentialRampToValueAtTime(Math.max(.0001,peak),when+.005);
+gain.gain.exponentialRampToValueAtTime(.0001,when+dur);
+oscillator.connect(gain);gain.connect(destination);
+oscillator.start(when);oscillator.stop(when+dur+.01);
+return gain;
+}
+// One filtered noise burst, ending by `dur`.
+function noiseHit(filterType,freq,peak,when,dur,q){
+const noise=ac.createBufferSource();
+noise.buffer=noiseBufferFor(ac);noise.loop=true;
+const filter=ac.createBiquadFilter();
+filter.type=filterType;filter.frequency.value=freq;if(q)filter.Q.value=q;
+const gain=ac.createGain();
+gain.gain.setValueAtTime(.0001,when);
+gain.gain.exponentialRampToValueAtTime(Math.max(.0001,peak),when+.003);
+gain.gain.exponentialRampToValueAtTime(.0001,when+dur);
+noise.connect(filter);filter.connect(gain);gain.connect(destination);
+noise.start(when);noise.stop(when+dur+.01);
+return gain;
 }
 
+const subLevel=params.sub??style.sub??.5;
+const crackLevel=params.crack??style.crack??.6;
+const metalLevel=params.metal??style.metal??.5;
+const dustLevel=params.dust??style.dust??0;
+const roomLevel=(params.room??style.room??.5)*.6;
+
+let mainGain=null;
+if(params.osc){
+mainGain=tone(params.osc,params.freq,params.end,level,time,decay);
+}
+// Kick click transient: a 5ms high blip for punch.
+if(params.click){
+const click=ac.createOscillator();
+const clickGain=ac.createGain();
+click.type="square";
+click.frequency.value=2200;
+clickGain.gain.setValueAtTime(level*.25,time);
+clickGain.gain.exponentialRampToValueAtTime(.0001,time+.005);
+click.connect(clickGain);clickGain.connect(destination);
+click.start(time);click.stop(time+.006);
+}
+
+if(params.type==="kick"&&subLevel>0){
+// Sub tail: the same length as the body, but it holds its weight longer.
+const sub=ac.createOscillator();sub.type="sine";
+sub.frequency.value=params.end||params.freq;
+const subGain=ac.createGain();
+subGain.gain.setValueAtTime(.0001,time);
+subGain.gain.exponentialRampToValueAtTime(Math.max(.0001,level*subLevel*.55),time+.008);
+subGain.gain.exponentialRampToValueAtTime(Math.max(.0001,level*subLevel*.22),time+decay*.45);
+subGain.gain.exponentialRampToValueAtTime(.0001,time+decay);
+sub.connect(subGain);subGain.connect(destination);
+sub.start(time);sub.stop(time+decay+.01);
+// Beater thump: a short low knock at the attack.
+noiseHit("bandpass",180,level*.3,time,Math.min(.03,decay),1);
+}
+if(params.type==="snare"){
+// Crack: two tight noise bursts, then the tone body and noise tail.
+noiseHit("bandpass",2200,level*crackLevel,time,Math.min(.06,decay),1);
+noiseHit("bandpass",1800,level*crackLevel*.6,time+.012,Math.max(.01,Math.min(.05,decay-.012)),1);
+}
+if(params.type==="hat"){
+// Metallic ring: two resonant bands on top of the highpassed noise.
+noiseHit("bandpass",7800,level*metalLevel*.5,time,decay,8);
+noiseHit("bandpass",12300,level*metalLevel*.4,time,decay,9);
+}
+if(params.type==="clap"){
+// Three quick bursts, like hands striking together.
+noiseHit("bandpass",1500,level*.7,time,Math.min(.06,decay),1);
+noiseHit("bandpass",1600,level*.8,time+.011,Math.max(.01,Math.min(.06,decay-.011)),1);
+noiseHit("bandpass",1400,level*.6,time+.023,Math.max(.01,Math.min(.07,decay-.023)),1);
+}
+if(params.type==="tom"){
+noiseHit("bandpass",800,level*.25,time,Math.min(.03,decay),1);
+tone("sine",(params.freq||300)*2,null,level*.15,time,Math.min(.06,decay));
+}
+if(params.type==="rim"){
+noiseHit("bandpass",3000,level*.4,time,Math.min(.02,decay),1);
+}
+if(params.type==="shaker"){
+noiseHit("bandpass",(params.noiseFreq||4500)*1.8,level*.3,time+.015,Math.max(.01,Math.min(.07,decay-.015)),2);
+}
+if(params.type==="perc"){
+noiseHit("bandpass",3200,level*.2,time,Math.min(.02,decay),1);
+}
+if(params.type==="crash"||params.type==="ride"){
+// Shimmer: resonant peaks that ring out over the wash.
+noiseHit("bandpass",5200,level*.35,time,decay,6);
+noiseHit("bandpass",8400,level*.28,time,decay,7);
+}
+
+if(params.noise){
+const noise=ac.createBufferSource();
+noise.buffer=noiseBufferFor(ac);
+noise.loop=true;
+const filter=ac.createBiquadFilter();
+filter.type=params.type==="hat"||params.type==="crash"||params.type==="ride"?"highpass":"bandpass";
+filter.frequency.value=params.noiseFreq||5000;
+const gain=ac.createGain();
 gain.gain.setValueAtTime(.0001,time);
-gain.gain.exponentialRampToValueAtTime(kick?.7:.14,time+.005);
-gain.gain.exponentialRampToValueAtTime(.0001,time+length);
-
-oscillator.connect(gain).connect(destination);
-oscillator.start(time);
-oscillator.stop(time+length+.01);
+gain.gain.exponentialRampToValueAtTime(Math.max(.0001,level*params.noise),time+.003);
+gain.gain.exponentialRampToValueAtTime(.0001,time+decay);
+noise.connect(filter);filter.connect(gain);gain.connect(destination);
+noise.start(time);
+noise.stop(time+decay+.01);
+if(!mainGain)mainGain=gain;
+}
+// Lo-fi dust bed: a whisper of vinyl noise under the hit.
+if(dustLevel>0){
+noiseHit("lowpass",1200,level*dustLevel*.12,time,Math.min(.08,decay),.7);
+}
+// Room: the main voice also feeds the shared beat room.
+if(mainGain){
+const tap=beatRoomTap(ac,roomLevel);
+if(tap)mainGain.connect(tap);
+}
 }
 
-function playPadAt(index,ac,time,destination){
+function playPadAt(index,ac,time,destination,velocity=1,step=-1){
 const pad=pads[index];
+const vel=Math.max(0,Math.min(1,velocity*(step>=0?(pad.velocity[step]??1):1)));
+const out=ac.createGain();
+out.gain.value=pad.volume??1;
+const pan=typeof ac.createStereoPanner==="function"?ac.createStereoPanner():null;
+if(pan)pan.pan.value=pad.pan??0;
+out.connect(pan||destination);
+if(pan)pan.connect(destination);
 
-if(pad.buffer){
+if(pad.oneShot){
+if(pad.oneShot.kind==="drum")synthDrum(ac,pad.oneShot.index,time,out,vel,pad.oneShot.kit);
+else synthNote(ac,pad.oneShot.preset,pad.oneShot.note,time,.4,vel,out);
+}else if(pad.buffer){
 const source=ac.createBufferSource();
 source.buffer=pad.buffer;
 const gain=ac.createGain();
-gain.gain.value=.8;
-source.connect(gain).connect(destination);
+gain.gain.value=.8*vel;
+source.connect(gain);gain.connect(out);
 source.start(time);
 addSource(source,ac);
 }else{
-synthDrum(ac,index,time,destination);
+synthDrum(ac,index,time,out,vel);
 }
 }
 
 async function playPad(index){
+try{
 const ac=await ready();
-playPadAt(index,ac,ac.currentTime,ac.destination);
+playPadAt(index,ac,ac.currentTime,beatDestination(ac));
+}catch(e){status(e.message);}
 }
 
 async function renderBeat(){
@@ -687,43 +1970,85 @@ const bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
 const stepSeconds=60/bpm/4;
 const duration=stepSeconds*16*4;
 const sampleRate=44100;
-const offline=new OfflineAudioContext(2,Math.ceil(duration*sampleRate),sampleRate);
+const offline=createOfflineContext(2,Math.ceil(duration*sampleRate),sampleRate);
+const destination=beatDestination(offline);
+const swing=swingDelaySeconds(bpm);
 
 for(let bar=0;bar<4;bar++){
 for(let step=0;step<16;step++){
-const time=(bar*16+step)*stepSeconds;
+const jit=humanize(step,bar);
+const time=(bar*16+step)*stepSeconds+swingOffset(step,swing)+jit.time;
 pads.forEach((pad,index)=>{
 if(pad.pattern[step]){
-playPadAt(index,offline,time,offline.destination);
+playPadAt(index,offline,time,destination,jit.velocity,step);
 }
 });
+const note=instrumentState.steps[step];
+if(note){
+synthNote(offline,instrumentState.preset,note.note,time,stepSeconds*.9,note.velocity*jit.velocity,destination);
+}
 }
 }
 
 return offline.startRendering();
 }
 
+// Swing: odd 16th steps are delayed by a fraction of the step length.
+function swingDelaySeconds(bpm){
+return (60/bpm/4)*(swingPct/100);
+}
+function swingOffset(step,swing){
+return step%2===1?swing:0;
+}
+
+// Lookahead scheduler: schedule steps 120ms ahead on a 25ms timer, so the
+// pattern stays tight even when the main thread is busy. Swing delays odd steps.
 function playPattern(){
 stopBeat();
 ready().then(ac=>{
 const bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
-const interval=60000/bpm/4;
+const stepSeconds=60/bpm/4;
+const swing=swingDelaySeconds(bpm);
+const destination=beatDestination(ac);
 beatStep=0;
+let beatCycle=0;
+let nextStepTime=ac.currentTime+.08;
 
-function tick(){
-const time=ac.currentTime+.01;
+function scheduleStep(step,time){
+const jit=humanize(step,beatCycle);
+const when=time+swingOffset(step,swing)+jit.time;
 pads.forEach((pad,index)=>{
-if(pad.pattern[beatStep]){
-playPadAt(index,ac,time,ac.destination);
+if(pad.pattern[step]){
+playPadAt(index,ac,when,destination,jit.velocity,step);
 }
 });
-beatStep=(beatStep+1)%16;
-beatTimer=setTimeout(tick,interval);
+const note=instrumentState.steps[step];
+if(note){
+synthNote(ac,instrumentState.preset,note.note,when,stepSeconds*.9,note.velocity*jit.velocity,destination);
+}
 }
 
+function tick(){
+while(nextStepTime<ac.currentTime+.12){
+scheduleStep(beatStep,nextStepTime);
+const current=beatStep;
+setTimeout(()=>highlightStep(current),Math.max(0,(nextStepTime-ac.currentTime)*1000));
+beatStep=(beatStep+1)%16;
+if(beatStep===0)beatCycle++;
+nextStepTime+=stepSeconds;
+}
+}
+
+beatTimer=setInterval(tick,25);
 tick();
 status("Playing drum pattern.");
 }).catch(e=>status(e.message));
+}
+
+// Highlight the playing step in the sequencer (playhead).
+function highlightStep(step){
+document.querySelectorAll(".steps .step.is-playing").forEach(el=>el.classList.remove("is-playing"));
+document.querySelectorAll('.steps .step[data-step="'+step+'"]').forEach(el=>el.classList.add("is-playing"));
 }
 
 $("previewBeat").onclick=playPattern;
@@ -752,7 +2077,7 @@ if(!file)return;
 try{
 const ac=await ready();
 const bytes=await file.arrayBuffer();
-pads[selectedPad].buffer=await ac.decodeAudioData(bytes);
+pads[selectedPad].buffer=await decodeAudioBytes(ac,bytes);
 pads[selectedPad].name=file.name.slice(0,18);
 renderPads();
 renderSequencer();
@@ -803,9 +2128,7 @@ async function importSharedMessageAudio() {
     }
 
     const ac = await ready();
-    const buffer = await ac.decodeAudioData(
-      item.bytes.slice(0)
-    );
+    const buffer = await decodeAudioBytes(ac,item.bytes.slice(0));
 
     makeTrack(
       item.name || "Shared audio",
@@ -855,7 +2178,7 @@ try{
 const ac=await ready();
 for(const file of event.target.files){
 const bytes=await file.arrayBuffer();
-const buffer=await ac.decodeAudioData(bytes);
+const buffer=await decodeAudioBytes(ac,bytes);
 makeTrack(file.name,buffer,"audio");
 }
 status("Audio imported.");
@@ -865,6 +2188,7 @@ status("Import failed: "+e.message);
 };
 
 function clipRange(track){
+if(!track.buffer)return{first:0,last:0,start:0,end:0,duration:0};
 const rate=track.buffer.sampleRate;
 const start=projectNumber(track.trimStart??0,"trim start",0,Number.MAX_SAFE_INTEGER);
 const end=track.trimEnd==null?track.buffer.duration:projectNumber(track.trimEnd,"trim end",0,Number.MAX_SAFE_INTEGER);
@@ -898,6 +2222,14 @@ if(!canEditTrack())return false;
 try{
 const name=String(changes.name).trim().slice(0,200)||"Audio track";
 const offset=projectNumber(changes.offset,"track start",0,Number.MAX_SAFE_INTEGER);
+if(!track.buffer){
+if(track.name===name&&track.offset===offset){status("No track changes to apply.");return false;}
+rememberTrackEdit({kind:"update",id:track.id,before:{name:track.name,offset:track.offset}});
+track.name=name;track.offset=offset;
+renderTracks();
+status("Track edit applied. Save Project to keep these changes.");
+return true;
+}
 const clip=clipRange({...track,...changes});
 const after={name,offset,trimStart:clip.start,trimEnd:clip.last===track.buffer.length?null:clip.end};
 const keys=Object.keys(after);
@@ -1031,6 +2363,7 @@ if(!canEditTrack())return;
 const index=tracks.indexOf(track);
 if(index<0)return;
 rememberTrackEdit({kind:"remove",track:{...track},index});
+if(armedTrackId===track.id)armedTrackId=null;
 tracks.splice(index,1);
 renderTracks();
 status("Track removed. Undo Track Edit can restore it.");
@@ -1076,6 +2409,7 @@ const box=$("arrangement");
 box.replaceChildren();
 if(!tracks.length)return;
 const end=sessionDuration();
+const span=end||1;
 const scale=document.createElement("div");
 scale.className="arrangement-scale";
 const zero=document.createElement("span"),finish=document.createElement("span");
@@ -1089,7 +2423,7 @@ lane.setAttribute("aria-label",track.name+": starts at "+timeValue(track.offset)
 const name=document.createElement("span");name.className="arrangement-name";name.textContent=track.name;name.title=track.name;
 const rail=document.createElement("div");rail.className="arrangement-rail";
 const bar=document.createElement("span");bar.className="arrangement-clip";
-bar.style.left=(track.offset/end*100)+"%";bar.style.width=(clip.duration/end*100)+"%";
+bar.style.left=(track.offset/span*100)+"%";bar.style.width=(clip.duration/span*100)+"%";
 bar.style.opacity=track.mute?".35":"1";
 
 // STARRISE_TOUCH_TIMELINE_V1
@@ -1198,6 +2532,7 @@ box.append(lane);
 function renderTracks(){
 renderArrangement();
 refreshUndo();
+refreshRecordButton();
 const recordingBox=$("recordTracks");
 const mixerBox=$("mixerTracks");
 recordingBox.replaceChildren();
@@ -1213,18 +2548,33 @@ tracks.forEach(track=>{
 [recordingBox,mixerBox].forEach(box=>{
 const clip=clipRange(track);
 const row=document.createElement("div");
-row.className="track";
+row.className="track"+(track.id===armedTrackId?" armed":"");
 row.setAttribute("role","group");
 row.setAttribute("aria-label",track.name+" track controls");
 
 const head=document.createElement("div");
 head.className="trackhead";
 
-const title=document.createElement("strong");
-title.textContent=track.name+" ["+track.type+"]";
+const title=document.createElement("input");
+title.type="text";
+title.className="track-name-input";
+title.value=track.name;
+title.maxLength=200;
+title.setAttribute("aria-label","Rename "+track.name);
+title.onchange=()=>{if(!renameTrack(track,title.value))renderTracks();};
 
 const duration=document.createElement("small");
 duration.textContent=timeValue(clip.duration)+" sec · starts at "+timeValue(track.offset)+" sec";
+
+const arm=document.createElement("button");
+arm.type="button";
+arm.className="arm-btn"+(track.id===armedTrackId?" armed-on":"");
+arm.disabled=recording||projectBusy;
+arm.setAttribute("aria-pressed",String(track.id===armedTrackId));
+const armDot=document.createElement("span");
+armDot.className="arm-dot";
+arm.append(armDot,document.createTextNode(track.id===armedTrackId?"Armed":"Arm"));
+arm.onclick=()=>armTrack(track);
 
 const remove=document.createElement("button");
 remove.className="danger";
@@ -1234,7 +2584,7 @@ const duplicate=document.createElement("button");
 duplicate.className="secondary";duplicate.textContent="Duplicate";
 duplicate.onclick=()=>duplicateTrack(track);
 
-head.append(title,duration,duplicate,remove);
+head.append(title,duration,arm,duplicate,remove);
 
 const canvas=document.createElement("canvas");
 canvas.width=900;
@@ -1371,6 +2721,15 @@ canvas.addEventListener("keydown", event => {
 
 row.append(head,canvas,dragHelp);
 
+if(!track.buffer){
+const emptyNote=document.createElement("p");
+emptyNote.className="empty-track-note";
+emptyNote.textContent=track.id===armedTrackId
+?"Empty — this track is armed. Tap Record Vocal to fill it."
+:"Empty — tap Arm, then Record Vocal to fill it.";
+row.append(emptyNote);
+}
+
 const controls=document.createElement("div");
 controls.className="controls";
 
@@ -1397,6 +2756,40 @@ controls.append(
 slider("Volume",0,1.5,.01,"volume"),
 slider("Pan",-1,1,.01,"pan")
 );
+
+const soloLabel=document.createElement("label");
+soloLabel.textContent="Solo";
+soloLabel.title="Solo this track";
+const solo=document.createElement("input");
+solo.type="checkbox";
+solo.checked=!!track.solo;
+solo.dataset.trackId=String(track.id);
+solo.dataset.setting="solo";
+solo.onchange=event=>{
+track.solo=event.currentTarget.checked;
+document.querySelectorAll('input[data-track-id="'+track.id+'"][data-setting="solo"]').forEach(control=>control.checked=track.solo);
+renderArrangement();
+};
+soloLabel.append(solo);
+controls.append(soloLabel);
+
+const meterWrap=document.createElement("div");
+meterWrap.className="strip-meter";
+const meterLabel=document.createElement("div");
+meterLabel.className="meter-label";
+const meterLabelText=document.createElement("span");
+meterLabelText.textContent="Level";
+const meterClip=document.createElement("span");
+meterClip.className="clip-dot";
+meterClip.title="Clipping";
+meterLabel.append(meterLabelText,meterClip);
+const meterBar=document.createElement("div");
+meterBar.className="meter";
+const meterFill=document.createElement("div");
+meterFill.dataset.trackMeter=String(track.id);
+meterBar.append(meterFill);
+meterWrap.append(meterLabel,meterBar);
+controls.append(meterWrap);
 
 const muteLabel=document.createElement("label");
 muteLabel.textContent="Mute";
@@ -1517,7 +2910,9 @@ const fx=document.createElement("div");
 fx.className="fx controls";
 
 fx.append(
-slider("EQ / Brightness",-12,12,1,"eq"),
+slider("EQ Low (dB)",-12,12,1,"eqLow"),
+slider("EQ Mid (dB)",-12,12,1,"eqMid"),
+slider("EQ High (dB)",-12,12,1,"eqHigh"),
 slider("Low-cut (Hz)",40,180,5,"highpass"),
 slider("Presence (dB)",-6,6,1,"presence"),
 slider("De-Esser / Sibilance",0,100,5,"deess"),
@@ -1525,6 +2920,60 @@ slider("Compression",0,100,5,"compression"),
 slider("Reverb",0,100,5,"reverb"),
 slider("Delay",0,100,5,"delay")
 );
+
+const chainRow=document.createElement("div");
+chainRow.className="fx-presets";
+const chainLabel=document.createElement("strong");
+chainLabel.textContent="FX chains:";
+chainRow.append(chainLabel);
+for(const [name,settings] of Object.entries(FX_CHAINS)){
+const button=document.createElement("button");
+button.type="button";
+button.textContent=name;
+button.onclick=()=>{
+if(recording)return status("Stop recording first.");
+Object.assign(track,settings);
+renderTracks();
+status(name+" FX chain applied to "+track.name+". Press Play Session to hear it.");
+};
+chainRow.append(button);
+}
+fx.append(chainRow);
+
+const rack=document.createElement("details");
+rack.className="fx-rack";
+const rackSummary=document.createElement("summary");
+rackSummary.textContent="Advanced FX";
+rack.append(rackSummary);
+const rackControls=document.createElement("div");
+rackControls.className="controls";
+rackControls.append(
+slider("Chorus",0,100,5,"chorus"),
+slider("Chorus Rate (Hz)",.1,8,.1,"chorusRate"),
+slider("Chorus Depth (ms)",0,10,.5,"chorusDepth"),
+slider("Saturation",0,100,5,"saturation"),
+slider("Stereo Width",0,200,5,"width"),
+slider("Delay Time (sec)",.05,1.5,.01,"delayTime"),
+slider("Delay Feedback",0,.75,.05,"delayFb"),
+slider("Reverb Decay (sec)",.2,5,.1,"reverbDecay"),
+slider("Comp Knee (dB)",0,30,1,"compKnee"),
+slider("Comp Makeup (dB)",0,12,.5,"compMakeup")
+);
+const pingLabel=document.createElement("label");
+pingLabel.textContent="Ping-pong delay";
+const ping=document.createElement("input");
+ping.type="checkbox";
+ping.checked=!!track.pingpong;
+ping.dataset.trackId=String(track.id);
+ping.dataset.setting="pingpong";
+ping.onchange=event=>{
+track.pingpong=event.currentTarget.checked;
+document.querySelectorAll('input[data-track-id="'+track.id+'"][data-setting="pingpong"]').forEach(control=>control.checked=track.pingpong);
+};
+pingLabel.append(ping);
+rackControls.append(pingLabel);
+rack.append(rackControls);
+fx.append(rack);
 
 row.append(fx);
 
@@ -1644,23 +3093,23 @@ if(track.type==="vocal"){
   const profiles={
     "Natural":{
       highpass:80,presence:0,deess:10,
-      eq:0,compression:20,reverb:10,delay:0
+      eqHigh:0,compression:20,reverb:10,delay:0
     },
     "Warm R&B":{
       highpass:75,presence:2,deess:30,
-      eq:-2,compression:40,reverb:22,delay:8
+      eqHigh:-2,compression:40,reverb:22,delay:8
     },
     "Bright Pop":{
       highpass:100,presence:4,deess:45,
-      eq:3,compression:50,reverb:18,delay:10
+      eqHigh:3,compression:50,reverb:18,delay:10
     },
     "Rap Lead":{
       highpass:95,presence:3,deess:40,
-      eq:1,compression:60,reverb:8,delay:5
+      eqHigh:1,compression:60,reverb:8,delay:5
     },
     "Soft Soul":{
       highpass:70,presence:1,deess:25,
-      eq:-1,compression:30,reverb:28,delay:6
+      eqHigh:-1,compression:30,reverb:28,delay:6
     }
   };
 
@@ -1752,9 +3201,24 @@ function finishVocal(session,buffer,notice=""){
 if(!activeRecording(session))return;
 try{
 if(buffer?.length){
-makeTrack("Vocal Take "+nextTrackId,buffer,"vocal",session.settings.from);
+const armed=tracks.find(t=>t.id===armedTrackId);
+if(armed&&!armed.buffer){
+armed.buffer=buffer;
+armed.offset=session.settings.from;
+armed.trimStart=0;armed.trimEnd=null;
+renderTracks();
+status(notice||session.notice||armed.name+" recorded at "+timeValue(session.settings.from)+" seconds. Save Project to keep this take.");
+$("recordClock").textContent="Take length: "+timeValue(buffer.duration)+" sec";
+}else{
+const take=makeTrack("Vocal Take "+nextTrackId,buffer,"vocal",session.settings.from);
+if(armed){
+tracks.splice(tracks.indexOf(take),1);
+tracks.splice(tracks.indexOf(armed)+1,0,take);
+renderTracks();
+}
 status(notice||session.notice||"Vocal recorded at "+timeValue(session.settings.from)+" seconds. Save Project to keep this take.");
 $("recordClock").textContent="Take length: "+timeValue(buffer.duration)+" sec";
+}
 }else{
 status("No audio was captured. No take was added.");
 $("recordClock").textContent="No take added.";
@@ -1853,7 +3317,7 @@ session.recorder.onstop=async()=>{
 if(!activeRecording(session))return;
 try{
 const blob=new Blob(session.chunks,{type:session.recorder.mimeType||"audio/webm"});
-const decoded=await ac.decodeAudioData(await blob.arrayBuffer());
+const decoded=await decodeAudioBytes(ac,await blob.arrayBuffer());
 if(!activeRecording(session))return;
 const first=Math.max(0,Math.round((session.startAt-session.captureAt)*decoded.sampleRate));
 let buffer=null;
@@ -1881,7 +3345,7 @@ session.settings=recordingSettings();
 session.bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
 session.ac=await ready();
 if(!activeRecording(session))return;
-if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone recording is not supported in this browser.");
+if(!micSupport().available){micUnavailable=true;updateMicNote();throw Error("Microphone recording is not supported in this browser.");}
 const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
 if(!activeRecording(session)){stream.getTracks().forEach(track=>track.stop());return;}
 session.stream=stream;
@@ -1898,11 +3362,15 @@ tracks.forEach(track=>scheduleTrack(track,session.ac,session.startAt,session.ac.
 stream.getAudioTracks().forEach(track=>track.addEventListener("ended",()=>{
 if(activeRecording(session)&&!session.stopping)stopVocal("Microphone disconnected; the captured part of this take was kept.");
 },{once:true}));
-status(session.settings.countIn?"Count-in started. Recording begins after "+session.settings.countIn+" beats.":"Recording starts now. Use headphones.");
+const target=tracks.find(t=>t.id===armedTrackId);
+status((session.settings.countIn?"Count-in started. Recording begins after "+session.settings.countIn+" beats.":"Recording starts now. Use headphones.")+(target?" Recording onto "+target.name+".":""));
 recordingTick(session);
 }catch(error){
 if(activeRecording(session)){
-status("Microphone error: "+error.message);$("recordClock").textContent="Recording not started.";releaseRecording(session);
+status("Microphone error: "+micErrorMessage(error));$("recordClock").textContent="Recording not started.";
+if(micErrorIsPermanent(error))micUnavailable=true;
+releaseRecording(session);
+if(micUnavailable){updateMicNote();refreshRecordButton();}
 }
 }
 }
@@ -1933,25 +3401,32 @@ return session.done;
 $("recordVocal").onclick=beginVocal;
 $("stopVocal").onclick=()=>stopVocal();
 
+$("addTrack").onclick=()=>{
+const name=$("newTrackName").value.trim()||"New Track";
+if(addEmptyTrack(name,$("newTrackType").value))$("newTrackName").value="";
+};
+document.querySelectorAll("#quickNames [data-track-name]").forEach(button=>{
+button.onclick=()=>{
+if(addEmptyTrack(button.getAttribute("data-track-name"),$("newTrackType").value))$("newTrackName").value="";
+};
+});
+
 async function renderSession(onlyTrack=null){
 const duration=onlyTrack
-?onlyTrack.offset+clipRange(onlyTrack).duration
+?(onlyTrack.buffer?onlyTrack.offset+clipRange(onlyTrack).duration:0)
 :sessionDuration();
 
 if(!duration)throw Error("No audio to export.");
 
 const sampleRate=44100;
 const tail=3;
-const offline=new OfflineAudioContext(
-2,
-Math.ceil((duration+tail)*sampleRate),
-sampleRate
-);
+const offline=createOfflineContext(2,Math.ceil((duration+tail)*sampleRate),sampleRate);
 
 const selected=onlyTrack?[onlyTrack]:tracks;
+const destination=onlyTrack?offline.destination:masterDestination(offline);
 
 selected.forEach(track=>{
-scheduleTrack(track,offline,0,offline.destination);
+scheduleTrack(track,offline,0,destination,0,null,!!onlyTrack);
 });
 
 return offline.startRendering();
@@ -2078,12 +3553,22 @@ format:PROJECT_FORMAT,version:2,
 name:$("projectName").value.trim()||"My StarRise Song",
 bpm:Math.max(40,Math.min(240,Number($("bpm").value)||100)),
 recording:recordingSettings(),
-pads:pads.map(p=>({name:p.name,pattern:[...p.pattern]})),
+kit:currentKit,swing:swingPct,
+instrument:{preset:instrumentState.preset,octave:instrumentState.octave,
+steps:instrumentState.steps.map(cell=>cell?{...cell}:null)},
+master:{level:masterSettings.level,limiter:masterSettings.limiter,style:masterSettings.style},
+pads:pads.map(p=>({name:p.name,pattern:[...p.pattern],velocity:[...p.velocity],
+volume:p.volume??1,pan:p.pan??0,oneShot:p.oneShot?{...p.oneShot}:null})),
 tracks:tracks.map(t=>({
-name:t.name,type:t.type,offset:t.offset,
+name:t.name,type:t.type,empty:!t.buffer,offset:t.offset,
 trimStart:t.trimStart??0,trimEnd:t.trimEnd??null,
-volume:t.volume,pan:t.pan,mute:t.mute,
-eq:t.eq,compression:t.compression,reverb:t.reverb,delay:t.delay,highpass:t.highpass??80,presence:t.presence??0,deess:t.deess??0
+volume:t.volume,pan:t.pan,mute:t.mute,solo:!!t.solo,
+eqLow:t.eqLow??0,eqMid:t.eqMid??0,eqHigh:t.eqHigh??t.eq??0,
+compression:t.compression,reverb:t.reverb,delay:t.delay,highpass:t.highpass??80,presence:t.presence??0,deess:t.deess??0,
+chorus:t.chorus??0,chorusRate:t.chorusRate??1.2,chorusDepth:t.chorusDepth??4,
+saturation:t.saturation??0,width:t.width??100,pingpong:!!t.pingpong,
+delayTime:t.delayTime??.25,delayFb:t.delayFb??.25,reverbDecay:t.reverbDecay??1.5,
+compKnee:t.compKnee??6,compMakeup:t.compMakeup??0
 }))
 };
 }
@@ -2097,33 +3582,101 @@ if(data.version===2&&data.format!==PROJECT_FORMAT){
 throw Error("This project belongs to a different studio format.");
 }
 const name=value=>typeof value==="string"?value.slice(0,200):"";
+// New fields are optional: missing or out-of-range values fall back to defaults
+// so older projects (and hand-edited files) still load.
+const optNumber=(value,fallback,min,max)=>typeof value==="number"&&Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback;
+const optBool=(value,fallback)=>typeof value==="boolean"?value:fallback;
+const optSteps=raw=>{
+if(!Array.isArray(raw)||raw.length!==16)return Array.from({length:16},()=>null);
+return raw.map(cell=>{
+if(!cell||typeof cell!=="object")return null;
+const note=optNumber(cell.note,60,0,127);
+const velocity=optNumber(cell.velocity,1,.1,1);
+return{note:Math.round(note),velocity};
+});
+};
 return{
 name:name(data.name)||"My StarRise Song",
 bpm:projectNumber(data.bpm,"tempo",40,240),
 recording:normalizedRecording(data.recording),
+kit:typeof data.kit==="string"&&DRUM_KITS[data.kit]?data.kit:"Classic",
+swing:optNumber(data.swing,0,0,75),
+instrument:{
+preset:typeof data.instrument?.preset==="string"&&INSTRUMENT_PRESETS[data.instrument.preset]?data.instrument.preset:"Piano keys",
+octave:optNumber(data.instrument?.octave,4,3,5),
+steps:optSteps(data.instrument?.steps)
+},
+master:{
+level:optNumber(data.master?.level,1,0,1.5),
+limiter:optBool(data.master?.limiter,true),
+style:["clean","punch","warm","loud"].includes(data.master?.style)?data.master.style:"clean"
+},
 pads:data.pads.map((p,i)=>{
 if(!p||!Array.isArray(p.pattern)||p.pattern.length!==16||p.pattern.some(s=>typeof s!=="boolean")){
 throw Error("Invalid drum pattern in this project.");
 }
-return{name:name(p.name)||padNames[i],pattern:[...p.pattern]};
+return{name:name(p.name)||padNames[i],pattern:[...p.pattern],
+velocity:Array.isArray(p.velocity)&&p.velocity.length===16?p.velocity.map(v=>optNumber(v,1,.1,1)):Array.from({length:16},()=>1),
+volume:optNumber(p.volume,1,0,1.5),pan:optNumber(p.pan,0,-1,1),
+oneShot:(p.oneShot&&typeof p.oneShot==="object"&&["drum","note"].includes(p.oneShot.kind))?{...p.oneShot}:null};
 }),
 tracks:data.tracks.map(t=>{
 if(!t||typeof t.mute!=="boolean")throw Error("Invalid track in this project.");
 return{
 name:name(t.name)||"Audio track",type:["audio","vocal","beat"].includes(t.type)?t.type:"audio",
+empty:optBool(t.empty,false),
 offset:projectNumber(t.offset,"track offset",0,Number.MAX_SAFE_INTEGER),
 trimStart:projectNumber(t.trimStart??0,"trim start",0,Number.MAX_SAFE_INTEGER),
 trimEnd:t.trimEnd==null?null:projectNumber(t.trimEnd,"trim end",0,Number.MAX_SAFE_INTEGER),
 volume:projectNumber(t.volume,"volume",0,1.5),pan:projectNumber(t.pan,"pan",-1,1),mute:t.mute,
-eq:projectNumber(t.eq,"EQ",-12,12),compression:projectNumber(t.compression,"compression",0,100),
+solo:optBool(t.solo,false),
+eqLow:optNumber(t.eqLow,0,-12,12),eqMid:optNumber(t.eqMid,0,-12,12),
+eqHigh:projectNumber(t.eqHigh??t.eq??0,"EQ high",-12,12),
+compression:projectNumber(t.compression,"compression",0,100),
 reverb:projectNumber(t.reverb,"reverb",0,100),
 delay:projectNumber(t.delay,"delay",0,100),
 highpass:projectNumber(t.highpass??80,"low-cut",40,180),
 presence:projectNumber(t.presence??0,"presence",-6,6),
-deess:projectNumber(t.deess??0,"sibilance soften",0,100)
+deess:projectNumber(t.deess??0,"sibilance soften",0,100),
+chorus:optNumber(t.chorus,0,0,100),
+chorusRate:optNumber(t.chorusRate,1.2,.1,8),
+chorusDepth:optNumber(t.chorusDepth,4,0,10),
+saturation:optNumber(t.saturation,0,0,100),
+width:optNumber(t.width,100,0,200),
+pingpong:optBool(t.pingpong,false),
+delayTime:optNumber(t.delayTime,.25,.05,1.5),
+delayFb:optNumber(t.delayFb,.25,0,.75),
+reverbDecay:optNumber(t.reverbDecay,1.5,.2,5),
+compKnee:optNumber(t.compKnee,6,0,30),
+compMakeup:optNumber(t.compMakeup,0,0,12)
 };
 })
 };
+}
+
+// Apply the saved Studio Pro session state (kit, swing, instrument, master bus)
+// to the live controls after a project is opened.
+// linkedom (used by the node tests) has no select.value setter; real browsers do.
+// A failed control sync must never break a project import.
+function setSelectValue(el,value){
+if(!el)return;
+try{el.value=value;}catch(e){/* control sync only */}
+}
+
+function applyStudioProSettings(settings){
+currentKit=settings.kit||"Classic";
+swingPct=settings.swing??0;
+if(settings.instrument)Object.assign(instrumentState,settings.instrument);
+if(settings.master)Object.assign(masterSettings,settings.master);
+setSelectValue($("beatKit"),currentKit);
+const swing=$("beatSwing");
+if(swing){swing.value=String(swingPct);const label=$("beatSwingValue");if(label)label.textContent=swingPct+"%";}
+setSelectValue($("instrumentPreset"),instrumentState.preset);
+setSelectValue($("instrumentOctave"),String(instrumentState.octave));
+const masterLevel=$("masterLevel");if(masterLevel)masterLevel.value=String(masterSettings.level);
+const masterLimiter=$("masterLimiter");if(masterLimiter)masterLimiter.checked=masterSettings.limiter;
+setSelectValue($("masterStyle"),masterSettings.style);
+renderInstrumentKeyboard();renderInstrumentSequencer();refreshPadControls();
 }
 
 function captureAudio(buffer){
@@ -2210,7 +3763,9 @@ if(data.version!==2)throw Error("This older backup contains settings only.");
 const ac=await ready();
 // Build everything first so a damaged backup cannot erase the current session.
 const restoredTracks=settings.tracks.map((t,i)=>{
-const track={...t,id:i+1,buffer:restoreAudio(data.tracks[i].audio,ac)};
+const audio=data.tracks[i].audio;
+if(audio==null&&!t.empty)throw Error("A project audio file is missing or invalid.");
+const track={...t,id:i+1,buffer:audio==null?null:restoreAudio(audio,ac)};
 clipRange(track);
 return track;
 });
@@ -2218,10 +3773,12 @@ const restoredPads=settings.pads.map((p,i)=>({...p,buffer:data.pads[i].audio==nu
 if(tracks.length&&!window.confirm("Open this project and replace the current session? Save or download a backup of the current session first."))return false;
 stopAll();
 trackEditHistory=[];
+armedTrackId=null;
 tracks=restoredTracks;nextTrackId=tracks.length+1;
 restoredPads.forEach((p,i)=>Object.assign(pads[i],p));
 $("projectName").value=settings.name;$("bpm").value=settings.bpm;
 applyRecordingSettings(settings.recording);
+applyStudioProSettings(settings);
 renderPads();renderSequencer();renderTracks();
 return true;
 }
@@ -2234,6 +3791,7 @@ $("projectName").value=settings.name;$("bpm").value=settings.bpm;
 applyRecordingSettings(settings.recording);
 settings.pads.forEach((p,i)=>Object.assign(pads[i],p));
 settings.tracks.forEach((saved,i)=>{if(tracks[i])Object.assign(tracks[i],saved);});
+applyStudioProSettings(settings);
 renderPads();renderSequencer();renderTracks();
 }
 
@@ -2294,7 +3852,7 @@ $("loadProject").onclick=()=>projectAction("Opening saved project…",async()=>{
 let data,storageError;
 try{data=await readProject();}catch(error){storageError=error;}
 if(!data){
-const legacy=localStorage.getItem("starrise-studio-project");
+const legacy=safeLocalGet("starrise-studio-project");
 if(!legacy)throw storageError||Error("No saved project found on this device.");
 applyLegacySettings(JSON.parse(legacy));
 return status("Older settings loaded. This save contains no audio; import your original audio files to continue.");
@@ -2343,6 +3901,41 @@ event.returnValue="";
 renderPads();
 renderSequencer();
 renderTracks();
+
+// STARRISE_COMPAT: D-pad / remote navigation for smart TVs (and keyboards).
+// Arrow keys move focus between controls when focus is on a button or a
+// focusable widget — never inside text fields, selects, or sliders, where
+// arrows already mean something, and never after another handler claimed
+// the key (arrangement clips and waveforms use arrows to nudge clips).
+function focusStep(current,total,delta){
+if(total<=0)return -1;
+return(((current+delta)%total)+total)%total;
+}
+function focusableControls(){
+const all=Array.from(document.querySelectorAll("button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex=\"0\"]"));
+try{return all.filter(el=>el.offsetParent!==null||el===document.activeElement);}
+catch(error){return all;}
+}
+document.addEventListener("keydown",event=>{
+if(event.defaultPrevented)return;
+if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key))return;
+const target=event.target;
+if(!target||target===document.body)return;
+const tag=(target.tagName||"").toUpperCase();
+if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+if(target.isContentEditable)return;
+const controls=focusableControls();
+const index=controls.indexOf(target);
+if(index<0)return;
+event.preventDefault();
+const delta=(event.key==="ArrowDown"||event.key==="ArrowRight")?1:-1;
+const next=controls[focusStep(index,controls.length,delta)];
+if(next)next.focus();
+});
+
+// Best-effort capability check: TVs and old browsers without a mic get a
+// plain note and a disabled Record button instead of a dead control.
+try{updateMicAvailability();}catch(error){/* recording stays available; errors surface on use */}
 
 </script>
 

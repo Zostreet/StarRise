@@ -655,3 +655,218 @@ test('a late cancelled microphone permission cannot stop a newer recording reque
   assert.equal(run(context,'recordingSession.mode'),'pcm');
   await run(context,'stopVocal()');
 });
+
+test('named empty tracks, exclusive arming, and rename stay in sync', () => {
+  const context = page();
+  run(context, `
+    addEmptyTrack('Verse', 'vocal');
+    addEmptyTrack('Hook', 'vocal');
+    addEmptyTrack('Verse', 'vocal');
+  `);
+  assert.deepEqual(plain(run(context, 'tracks.map(t=>t.name)')), ['Verse', 'Hook', 'Verse 2']);
+  assert.equal(run(context, 'tracks.every(t=>t.buffer===null)'), true);
+  assert.equal(run(context, 'sessionDuration()'), 0);
+  assert.deepEqual(plain(run(context, 'clipRange(tracks[0])')), {first:0,last:0,start:0,end:0,duration:0});
+  assert.equal(run(context, 'armedTrackId'), run(context, 'tracks[2].id'));
+  assert.equal(run(context, "$('recordVocal').textContent"), 'Record onto Verse 2');
+  assert.equal(run(context, "$('recordTracks').querySelectorAll('.track.armed').length"), 1);
+  assert.equal(run(context, "$('mixerTracks').querySelectorAll('.track.armed').length"), 1);
+  assert.match(run(context, "$('recordTracks').textContent"), /Empty — this track is armed/);
+  assert.match(run(context, "$('recordTracks').textContent"), /Empty — tap Arm, then Record Vocal to fill it/);
+  run(context, 'armTrack(tracks[0])');
+  assert.equal(run(context, 'armedTrackId'), run(context, 'tracks[0].id'));
+  assert.equal(run(context, "$('recordTracks').querySelectorAll('.track.armed').length"), 1);
+  run(context, 'armTrack(tracks[0])');
+  assert.equal(run(context, 'armedTrackId'), null);
+  assert.equal(run(context, "$('recordVocal').textContent"), 'Record Vocal');
+  run(context, `
+    const nameInput = $('mixerTracks').querySelector('.track-name-input');
+    nameInput.value = 'Main Verse'; nameInput.onchange();
+  `);
+  assert.equal(run(context, 'tracks[0].name'), 'Main Verse');
+  assert.equal(run(context, "$('recordTracks').querySelector('.track-name-input').value"), 'Main Verse');
+  run(context, 'armTrack(tracks[1])');
+  run(context, '[...$("recordTracks").querySelectorAll(".track.armed button")].find(b=>b.textContent==="Remove").onclick()');
+  assert.equal(run(context, 'tracks.length'), 2);
+  assert.equal(run(context, 'armedTrackId'), null);
+  assert.equal(run(context, "$('recordVocal').textContent"), 'Record Vocal');
+});
+
+test('quick names and the custom name field add and arm a track in one tap', () => {
+  const context = page();
+  run(context, `[...$("quickNames").querySelectorAll("button")].find(b=>b.textContent==="Hook").onclick()`);
+  assert.equal(run(context, 'tracks.length'), 1);
+  assert.equal(run(context, 'tracks[0].name'), 'Hook');
+  assert.equal(run(context, 'tracks[0].type'), 'vocal');
+  assert.equal(run(context, 'armedTrackId'), run(context, 'tracks[0].id'));
+  run(context, `$("newTrackName").value="My Verse"; $("addTrack").onclick();`);
+  assert.equal(run(context, 'tracks.length'), 2);
+  assert.equal(run(context, 'tracks[1].name'), 'My Verse');
+  assert.equal(run(context, 'armedTrackId'), run(context, 'tracks[1].id'));
+});
+
+test('a real take records onto the armed empty track while other tracks play back', async () => {
+  const h = recordingHarness(), context = h.context; seedEditable(context);
+  run(context, `addEmptyTrack('Hook','vocal');`);
+  run(context, `$("recordFrom").value="0"`);
+  await run(context, 'beginVocal()');
+  assert.equal(h.nodes.filter(n=>n.kind==='backing').length, 1, 'existing tracks play during the take');
+  assert.equal(run(context, 'recordingSession.mode'), 'pcm');
+  h.feed(0, new Float32Array(17200).fill(.9));
+  h.feed(17200, new Float32Array(800).fill(.6));
+  await run(context, 'stopVocal()');
+  assert.equal(run(context, 'tracks.length'), 2);
+  assert.equal(run(context, 'tracks[1].name'), 'Hook');
+  assert.equal(run(context, 'tracks[1].buffer.length'), 800);
+  assert.equal(run(context, 'tracks[1].offset'), 0);
+  assert.equal(run(context, 'tracks[0].buffer.length'), 16000, 'backing track untouched');
+  assert.equal(run(context, 'recording'), false);
+  assert.equal(run(context, "$('recordVocal').textContent"), 'Record onto Hook');
+});
+
+test('a second take on a filled armed track becomes a new track right after it', async () => {
+  const h = recordingHarness(), context = h.context;
+  run(context, `addEmptyTrack('Verse','vocal');`);
+  run(context, `$("recordFrom").value="0"`);
+  await run(context, 'beginVocal()');
+  h.feed(17200, new Float32Array(800).fill(.6));
+  await run(context, 'stopVocal()');
+  assert.equal(run(context, 'tracks.length'), 1);
+  assert.equal(run(context, 'tracks[0].name'), 'Verse');
+  assert.equal(run(context, 'tracks[0].buffer.length'), 800);
+  await run(context, 'beginVocal()');
+  // The clock advanced during the first take, so the second take starts later.
+  const startFrame = Math.round(run(context, 'recordingSession.startAt') * 8000);
+  h.feed(startFrame, new Float32Array(400).fill(.3));
+  await run(context, 'stopVocal()');
+  assert.equal(run(context, 'tracks.length'), 2);
+  assert.equal(run(context, 'tracks[0].name'), 'Verse');
+  assert.equal(run(context, 'tracks[0].buffer.length'), 800, 'first take never overwritten');
+  assert.match(run(context, 'tracks[1].name'), /^Vocal Take/);
+  assert.equal(run(context, 'tracks[1].buffer.length'), 400);
+});
+
+test('empty tracks add silence: no song length, no export frames, no playback source', async () => {
+  const context = page(); seedEditable(context);
+  applyFromView(context, 'recordTracks', {offset:2.5,trimStart:.25,trimEnd:1.25});
+  run(context, `addEmptyTrack('Verse','vocal'); tracks[1].offset=99;`);
+  assert.equal(run(context, 'sessionDuration()'), 3.5);
+  run(context, `
+    window.scheduledNames = [];
+    connectTrack = (track) => ({start(){window.scheduledNames.push(track.name);}});
+  `);
+  context.OfflineAudioContext = class {
+    constructor(channels, frames, rate) { this.destination = {}; this.frames=frames; this.rate=rate; }
+    async startRendering() { return {frames:this.frames,rate:this.rate}; }
+  };
+  const mix = await run(context, 'renderSession()');
+  assert.deepEqual(plain(run(context, 'window.scheduledNames')), ['Lead Vocal']);
+  assert.equal(mix.frames, Math.ceil(6.5*44100));
+  const emptyOnly = page();
+  run(emptyOnly, `addEmptyTrack('Verse','vocal');`);
+  await assert.rejects(run(emptyOnly, 'renderSession()'), /No audio to export/);
+  await run(emptyOnly, 'playSession()');
+  assert.equal(run(emptyOnly, 'playing'), false);
+  assert.match(run(emptyOnly, '$("status").textContent'), /No audio on any track yet/);
+});
+
+test('renames and empty tracks survive a portable round-trip; arming does not', async () => {
+  const context = page(); seed(context);
+  run(context, `
+    renameTrack(tracks[0], 'Hook');
+    addEmptyTrack('Ad-libs', 'vocal');
+    addEmptyTrack('Harmony', 'vocal');
+  `);
+  const output = await portable(context);
+  const destination = page();
+  await importText(destination, await output.blob.text());
+  assert.deepEqual(plain(run(destination, 'tracks.map(t=>t.name)')), ['Hook', 'Ad-libs', 'Harmony']);
+  assert.equal(run(destination, 'tracks[0].buffer.length'), 4);
+  assert.equal(run(destination, 'tracks[1].buffer'), null);
+  assert.equal(run(destination, 'tracks[2].buffer'), null);
+  assert.equal(run(destination, 'armedTrackId'), null);
+  assert.equal(run(destination, "$('recordVocal').textContent"), 'Record Vocal');
+});
+
+test('projects saved before multi-track recording load without the empty flag', async () => {
+  const context = page(); seed(context);
+  const output = await portable(context);
+  const original = JSON.parse(await output.blob.text());
+  delete original.tracks[0].empty;
+  const destination = page();
+  await importText(destination, JSON.stringify(original));
+  assert.equal(run(destination, 'tracks[0].name'), 'Lead 🎤');
+  assert.equal(run(destination, 'tracks[0].buffer.length'), 4);
+});
+
+test('STARRISE_COMPAT: missing mic API disables recording with a plain note, a real mic keeps it enabled', () => {
+  // Fresh page: the vm harness has no navigator, like a TV browser with no
+  // microphone API — the load-time check disables Record and explains why.
+  const context = page();
+  assert.equal(run(context, "$('recordVocal').disabled"), true);
+  assert.equal(run(context, "$('micNote').hidden"), false);
+  assert.match(run(context, "$('micNote').textContent"), /no microphone/i);
+  assert.equal(run(context, 'micSupport().available'), false);
+  // A device with a mic API: the note hides and the button is not forced off.
+  context.navigator = {mediaDevices: {getUserMedia: async () => ({})}};
+  assert.equal(run(context, 'micSupport().available'), true);
+  run(context, 'updateMicAvailability()');
+  assert.equal(run(context, "$('micNote').hidden"), true);
+  run(context, 'recordingButtons(false); refreshRecordButton();');
+  assert.equal(run(context, "$('recordVocal').disabled"), false);
+});
+
+test('STARRISE_COMPAT: mic errors map to plain messages; only a missing mic is permanent', () => {
+  const context = page();
+  assert.match(run(context, "micErrorMessage({name:'NotFoundError'})"), /No microphone was found/);
+  assert.match(run(context, "micErrorMessage({name:'OverconstrainedError'})"), /No microphone was found/);
+  assert.match(run(context, "micErrorMessage({name:'NotAllowedError'})"), /blocked/);
+  assert.match(run(context, "micErrorMessage({name:'NotReadableError'})"), /busy/);
+  assert.match(run(context, "micErrorMessage({name:'Error',message:'boom'})"), /boom/);
+  assert.equal(run(context, "micErrorIsPermanent({name:'NotFoundError'})"), true);
+  assert.equal(run(context, "micErrorIsPermanent({name:'NotAllowedError'})"), false);
+  assert.equal(run(context, "micErrorIsPermanent({})"), false);
+});
+
+test('STARRISE_COMPAT: no Web Audio means a plain error, not a raw TypeError', () => {
+  const context = page();
+  run(context, 'delete window.AudioContext; delete window.webkitAudioContext;');
+  assert.equal(run(context, 'audioSupport().available'), false);
+  assert.match(run(context, 'audioSupport().reason'), /not supported/);
+  assert.throws(() => run(context, 'getContext()'), /not supported/);
+});
+
+test('STARRISE_COMPAT: offline export needs OfflineAudioContext and says so when it is missing', async () => {
+  const context = page();
+  assert.equal(run(context, 'offlineAudioSupport().available'), false);
+  assert.throws(() => run(context, 'createOfflineContext(2, 100, 44100)'), /Export is not supported/);
+  context.OfflineAudioContext = class {
+    constructor(channels, frames, rate) { this.numberOfChannels = channels; this.length = frames; this.sampleRate = rate; }
+  };
+  assert.equal(run(context, 'offlineAudioSupport().available'), true);
+  const made = run(context, 'createOfflineContext(2, 100, 44100)');
+  assert.equal(made.length, 100);
+  assert.equal(made.sampleRate, 44100);
+});
+
+test('STARRISE_COMPAT: decoding without decodeAudioData fails with a plain message', async () => {
+  const context = page();
+  await assert.rejects(run(context, 'decodeAudioBytes({}, new Uint8Array(0))'), /cannot decode audio/);
+});
+
+test('STARRISE_COMPAT: D-pad focus steps wrap around the control list', () => {
+  const context = page();
+  assert.equal(run(context, 'focusStep(0, 5, 1)'), 1);
+  assert.equal(run(context, 'focusStep(4, 5, 1)'), 0);
+  assert.equal(run(context, 'focusStep(0, 5, -1)'), 4);
+  assert.equal(run(context, 'focusStep(2, 5, -1)'), 1);
+  assert.equal(run(context, 'focusStep(0, 0, 1)'), -1);
+});
+
+test('STARRISE_COMPAT: page carries the cross-device CSS hooks', () => {
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, /@media\(min-width:1600px\)/);
+  assert.match(html, /:focus-visible/);
+  assert.match(html, /touch-action:manipulation/);
+  assert.match(html, /font-size:16px/);
+});
