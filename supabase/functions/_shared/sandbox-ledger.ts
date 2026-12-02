@@ -62,7 +62,7 @@ export async function ensureSandboxTestItem(db: SandboxDb, sellerId: string): Pr
     seller_id: sellerId,
     title: SANDBOX_TEST_ITEM_TITLE,
     description: "Internal $1.00 PayPal sandbox checkout test. Not a real product and never listed for sale.",
-    category: "other",
+    category: "Other",
     price_cents: SANDBOX_AMOUNT_CENTS,
     status: "draft",
   });
