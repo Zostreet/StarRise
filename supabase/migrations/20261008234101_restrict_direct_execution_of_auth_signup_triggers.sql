@@ -1,0 +1,4 @@
+-- Placeholder for migration 20261008234101 (restrict_direct_execution_of_auth_signup_triggers), already applied to production.
+-- Added 2026-12-02 to align the repo migration set with the production history
+-- (Supabase deploy requires every remote version to exist locally). Contents never
+-- execute for already-applied versions.
