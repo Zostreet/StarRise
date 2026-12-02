@@ -46,7 +46,7 @@ jobs:
         run: node --test creator-studio.test.cjs studio-pro.test.cjs studio-sounds.test.cjs studio-projects.test.cjs tests/launch-paths.test.cjs
 
       - name: Check PayPal payment verification and readiness gates
-        run: node --experimental-strip-types --test tests/paypal-payment.test.mjs
+        run: node --experimental-strip-types --test tests/paypal-payment.test.mjs tests/sandbox-ledger.test.mjs tests/sandbox-seller-status.test.mjs
 
   deploy:
     name: Deploy GitHub Pages
