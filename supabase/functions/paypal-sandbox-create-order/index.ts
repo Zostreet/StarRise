@@ -1,3 +1,5 @@
+import { createSandboxDb, recordSandboxMarketplaceOrder } from "../_shared/sandbox-ledger.ts";
+
 const PAYPAL_SANDBOX = "https://api-m.sandbox.paypal.com";
 const SITE_URL = "https://starrisebyfament.com";
 const ALLOWED_ORIGINS = new Set([
@@ -81,12 +83,28 @@ Deno.serve(async (request: Request) => {
 
     await insertSandboxOrder(user.id, paypalOrder.id);
 
+    // Mirror the test purchase into marketplace_orders so Seller Orders,
+    // Seller Earnings, and Transactions can display it. Best-effort here:
+    // the capture function re-creates the row if this step is missed.
+    let marketplaceOrderId: string | undefined;
+    try {
+      const ledger = await recordSandboxMarketplaceOrder(sandboxDb(), {
+        userId: user.id,
+        paypalOrderId: paypalOrder.id,
+        sellerMerchantId: Deno.env.get("PAYPAL_SANDBOX_SELLER_MERCHANT_ID")?.trim() || null,
+      });
+      marketplaceOrderId = ledger.order_id;
+    } catch (ledgerError) {
+      console.error("Sandbox marketplace ledger record failed", paypalOrder.id, ledgerError instanceof Error ? ledgerError.message : "error");
+    }
+
     return json({
       order_id: paypalOrder.id,
       approval_url: approvalUrl,
       amount: "1.00",
       currency: "USD",
       environment: "sandbox",
+      ...(marketplaceOrderId ? { marketplace_order_id: marketplaceOrderId } : {}),
     }, 200, cors);
   } catch (error) {
     const status = error instanceof HttpError ? error.status : 500;
@@ -168,6 +186,10 @@ async function insertSandboxOrder(userId: string, paypalOrderId: string) {
     console.error("Sandbox order database insert failed", response.status, paypalOrderId);
     throw new Error("StarRise could not record the sandbox order");
   }
+}
+
+function sandboxDb() {
+  return createSandboxDb(requiredEnv("SUPABASE_URL"), requiredEnv("SUPABASE_SERVICE_ROLE_KEY"));
 }
 
 function corsHeaders(request: Request) {
