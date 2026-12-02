@@ -7,6 +7,9 @@ verify_jwt = true
 [functions.paypal-sandbox-cancel-order]
 verify_jwt = true
 
+[functions.paypal-sandbox-seller-status]
+verify_jwt = true
+
 # These functions validate the user session in their handlers.
 # The webhook verifies PayPal's signature instead of a user JWT.
 
