@@ -1,3 +1,5 @@
+import { createSandboxDb, syncSandboxMarketplaceCapture } from "../_shared/sandbox-ledger.ts";
+
 const PAYPAL_SANDBOX = "https://api-m.sandbox.paypal.com";
 const SITE_URL = "https://starrisebyfament.com";
 const ALLOWED_ORIGINS = new Set([
@@ -19,6 +21,11 @@ type PayPalCapture = {
   status?: string;
   amount?: { value?: string; currency_code?: string };
   status_details?: { reason?: string };
+  seller_receivable_breakdown?: {
+    gross_amount?: { value?: string; currency_code?: string };
+    paypal_fee?: { value?: string; currency_code?: string };
+    net_amount?: { value?: string; currency_code?: string };
+  };
 };
 
 class HttpError extends Error {
@@ -48,7 +55,13 @@ Deno.serve(async (request: Request) => {
       throw new HttpError(409, "This sandbox order was canceled and cannot be captured.");
     }
     if (existing.status === "COMPLETED" && existing.paypal_capture_id) {
-      return json(completedResult(existing, true, true), 200, cors);
+      // Self-heal the marketplace ledger for captures recorded before the
+      // ledger sync existed; the sync is idempotent.
+      const ledgerSynced = await syncLedger(user.id, orderId, {
+        id: existing.paypal_capture_id,
+        status: "COMPLETED",
+      });
+      return json(completedResult(existing, true, true, ledgerSynced), 200, cors);
     }
 
     const accessToken = await getPayPalAccessToken();
@@ -260,6 +273,7 @@ async function reconcileCapture(
       paypal_capture_id: captureId,
       captured_at: capturedAt,
     });
+    const ledgerSynced = await syncLedger(userId, orderId, capture, capturedAt);
     return {
       order_id: orderId,
       capture_id: captureId,
@@ -267,6 +281,7 @@ async function reconcileCapture(
       amount: value,
       currency,
       reconciled,
+      ledger_synced: ledgerSynced,
     };
   }
 
@@ -275,6 +290,7 @@ async function reconcileCapture(
       status: "PENDING",
       paypal_capture_id: captureId,
     });
+    const ledgerSynced = await syncLedger(userId, orderId, capture);
     return {
       order_id: orderId,
       capture_id: captureId,
@@ -283,6 +299,7 @@ async function reconcileCapture(
       currency,
       pending_reason: capture?.status_details?.reason || null,
       reconciled,
+      ledger_synced: ledgerSynced,
     };
   }
 
@@ -290,7 +307,36 @@ async function reconcileCapture(
     status: "FAILED",
     paypal_capture_id: captureId,
   });
+  await syncLedger(userId, orderId, capture);
   throw new HttpError(409, `PayPal capture status is ${status || "unknown"}.`);
+}
+
+// Mirror the capture into marketplace_orders so seller pages can display
+// it. A ledger failure never changes the payment outcome, but it is
+// reported (ledger_synced: false) instead of failing silently.
+async function syncLedger(
+  userId: string,
+  orderId: string,
+  capture: PayPalCapture,
+  capturedAt?: string,
+): Promise<boolean> {
+  try {
+    await syncSandboxMarketplaceCapture(sandboxDb(), {
+      userId,
+      paypalOrderId: orderId,
+      capture,
+      sellerMerchantId: Deno.env.get("PAYPAL_SANDBOX_SELLER_MERCHANT_ID")?.trim() || null,
+      capturedAt,
+    });
+    return true;
+  } catch (error) {
+    console.error("Sandbox marketplace ledger sync failed", orderId, error instanceof Error ? error.message : "error");
+    return false;
+  }
+}
+
+function sandboxDb() {
+  return createSandboxDb(requiredEnv("SUPABASE_URL"), requiredEnv("SUPABASE_SERVICE_ROLE_KEY"));
 }
 
 async function updateSandboxOrder(
@@ -316,7 +362,7 @@ async function updateSandboxOrder(
   if (!response.ok) throw new Error("StarRise could not save the sandbox capture");
 }
 
-function completedResult(order: SandboxOrder, alreadyCaptured: boolean, reconciled: boolean) {
+function completedResult(order: SandboxOrder, alreadyCaptured: boolean, reconciled: boolean, ledgerSynced = true) {
   return {
     order_id: order.paypal_order_id,
     capture_id: order.paypal_capture_id,
@@ -325,6 +371,7 @@ function completedResult(order: SandboxOrder, alreadyCaptured: boolean, reconcil
     currency: order.currency,
     already_captured: alreadyCaptured,
     reconciled,
+    ledger_synced: ledgerSynced,
   };
 }
 
