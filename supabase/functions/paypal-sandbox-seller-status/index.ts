@@ -31,9 +31,11 @@ Deno.serve(async (request: Request) => {
   try {
     requireSandbox();
     const user = await requireAdmin(request);
+    const body = await request.json().catch(() => null);
     const account = await readSandboxAccount(user.id);
+    const trackingId = account?.tracking_id || validTrackingId(body?.tracking_id);
 
-    if (!account?.tracking_id) {
+    if (!trackingId) {
       return json({
         success: true,
         environment: "sandbox",
@@ -63,7 +65,7 @@ Deno.serve(async (request: Request) => {
     };
     if (attributionId) headers["PayPal-Partner-Attribution-Id"] = attributionId;
 
-    const path = `/v1/customer/partners/${encodeURIComponent(partnerMerchantId)}/merchant-integrations?tracking_id=${encodeURIComponent(account.tracking_id)}`;
+    const path = `/v1/customer/partners/${encodeURIComponent(partnerMerchantId)}/merchant-integrations?tracking_id=${encodeURIComponent(trackingId)}`;
     const paypalResponse = await fetch(`${PAYPAL_SANDBOX}${path}`, { method: "GET", headers });
     const remote = await paypalResponse.json().catch(() => null);
     const debugId = paypalResponse.headers.get("PayPal-Debug-Id") ||
@@ -77,12 +79,12 @@ Deno.serve(async (request: Request) => {
     // A 404 means PayPal has no merchant for this tracking ID yet (onboarding
     // not completed). Report pending rather than failing.
     const state = sandboxSellerState(paypalResponse.ok ? remote : {}, clientId);
-    if (remote?.tracking_id && remote.tracking_id !== account.tracking_id) {
+    if (remote?.tracking_id && remote.tracking_id !== trackingId) {
       throw new HttpError(409, "PayPal returned a different seller connection.");
     }
 
     const now = new Date().toISOString();
-    await updateSandboxAccount(user.id, {
+    await upsertSandboxAccount(user.id, trackingId, {
       paypal_merchant_id: state.merchantId,
       payments_receivable: state.paymentsReceivable,
       primary_email_confirmed: state.primaryEmailConfirmed,
@@ -166,25 +168,37 @@ async function readSandboxAccount(userId: string) {
   return Array.isArray(rows) ? rows[0] ?? null : null;
 }
 
-async function updateSandboxAccount(userId: string, fields: Record<string, unknown>) {
+async function upsertSandboxAccount(userId: string, trackingId: string, fields: Record<string, unknown>) {
   const supabaseUrl = requiredEnv("SUPABASE_URL");
   const serviceKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
   const response = await fetch(
-    `${supabaseUrl}/rest/v1/paypal_connected_accounts?user_id=eq.${encodeURIComponent(userId)}&environment=eq.sandbox`,
+    `${supabaseUrl}/rest/v1/paypal_connected_accounts?on_conflict=user_id`,
     {
-      method: "PATCH",
+      method: "POST",
       headers: {
         ...serviceHeaders(serviceKey),
         "Content-Type": "application/json",
-        Prefer: "return=minimal",
+        Prefer: "resolution=merge-duplicates,return=minimal",
       },
-      body: JSON.stringify(fields),
+      body: JSON.stringify({
+        user_id: userId,
+        tracking_id: trackingId,
+        environment: "sandbox",
+        ...fields,
+      }),
     },
   );
   if (!response.ok) {
-    console.error("Sandbox seller account update failed", response.status);
+    console.error("Sandbox seller account upsert failed", response.status);
     throw new Error("StarRise could not record the sandbox seller status");
   }
+}
+
+function validTrackingId(value: unknown): string | null {
+  return typeof value === "string" &&
+      /^starrise-sandbox-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)
+    ? value
+    : null;
 }
 
 async function resolvePartnerMerchantId(): Promise<string> {
