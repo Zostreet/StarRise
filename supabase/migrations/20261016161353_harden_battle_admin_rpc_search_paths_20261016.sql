@@ -1,0 +1,7 @@
+-- History placeholder (added 2026-12-02).
+-- Migration 20261016161353 (harden_battle_admin_rpc_search_paths_20261016) was applied to the production database outside
+-- the repo (dashboard / SQL editor) and is recorded in
+-- supabase_migrations.schema_migrations. This file intentionally contains
+-- no schema changes; it exists so the repo's migration history matches
+-- the database, which Supabase's deploy requires. Versions already in
+-- the remote history are skipped, never re-run.
