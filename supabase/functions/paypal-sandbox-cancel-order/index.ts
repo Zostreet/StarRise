@@ -1,3 +1,5 @@
+import { cancelSandboxMarketplaceOrder, createSandboxDb } from "../_shared/sandbox-ledger.ts";
+
 const PAYPAL_SANDBOX = "https://api-m.sandbox.paypal.com";
 const SITE_URL = "https://starrisebyfament.com";
 const ALLOWED_ORIGINS = new Set([
@@ -63,6 +65,16 @@ Deno.serve(async (request: Request) => {
     }
 
     await updateSandboxOrder(user.id, orderId, { status: "CANCELLED" });
+    // Keep the marketplace ledger honest: a cancelled checkout is not a
+    // pending sale. Best-effort; the sandbox order state already saved.
+    try {
+      await cancelSandboxMarketplaceOrder(
+        createSandboxDb(requiredEnv("SUPABASE_URL"), requiredEnv("SUPABASE_SERVICE_ROLE_KEY")),
+        orderId,
+      );
+    } catch (ledgerError) {
+      console.error("Sandbox marketplace ledger cancel failed", orderId, ledgerError instanceof Error ? ledgerError.message : "error");
+    }
     return json({ order_id: orderId, status: "CANCELLED" }, 200, cors);
   } catch (error) {
     const status = error instanceof HttpError ? error.status : 500;
