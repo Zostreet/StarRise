@@ -1,0 +1,7 @@
+-- History placeholder (added 2026-12-02).
+-- Migration 20260816083226 (track_connected_account_for_direct_charges) was applied to the production database outside
+-- the repo (dashboard / SQL editor) and is recorded in
+-- supabase_migrations.schema_migrations. This file intentionally contains
+-- no schema changes; it exists so the repo's migration history matches
+-- the database, which Supabase's deploy requires. Versions already in
+-- the remote history are skipped, never re-run.
