@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Omniforge AI Hub | StarRise</title>
+
+  <meta
+    name="description"
+    content="Omniforge is the StarRise AI Hub — AI services that help creators build whatever they have in mind: songs, beats, cover art, promo, and release plans. Talent is everywhere. Opportunity is not. We change that."
+  >
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      background: #080812;
+      color: #fff;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #ffffff18;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+
+    nav { display: flex; flex-wrap: wrap; gap: 18px; }
+
+    nav a { color: #bbb; font-weight: bold; }
+    nav a:hover { color: #fff; }
+    nav a[aria-current="page"] { color: #f3ca71; }
+
+    main {
+      width: min(1150px, calc(100% - 30px));
+      margin: 35px auto 60px;
+    }
+
+    .hero {
+      padding: 55px 28px;
+      margin-bottom: 20px;
+      border: 1px solid #f3ca7140;
+      border-radius: 24px;
+      background:
+        radial-gradient(700px 300px at 50% -60px, #5b1aa655, transparent 70%),
+        #ffffff08;
+      text-align: center;
+    }
+
+    .eyebrow {
+      color: #999;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(40px, 8vw, 68px);
+      line-height: 1.05;
+    }
+
+    h1 .gold { color: #f3ca71; }
+
+    .hero p {
+      max-width: 780px;
+      margin: auto;
+      color: #aaa;
+      font-size: 18px;
+    }
+
+    .hero .mission {
+      margin-top: 16px;
+      color: #e7d5ff;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      margin-top: 16px;
+      border-radius: 20px;
+      background: #f3ca7122;
+      color: #f3ca71;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 22px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 25px;
+      background: #fff;
+      color: #080812;
+      font: inherit;
+      font-weight: bold;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .button.gold { background: #f3ca71; color: #171021; }
+
+    .button.secondary {
+      border: 1px solid #ffffff30;
+      background: transparent;
+      color: #fff;
+    }
+
+    .button:hover { opacity: .9; }
+    .button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .notice-bar {
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      border: 1px solid #8c78b855;
+      border-radius: 18px;
+      background: #ffffff08;
+      line-height: 1.6;
+    }
+
+    .notice-bar strong { color: #f3ca71; }
+    .notice-bar p { margin: 6px 0 0; color: #bbb; }
+
+    .section-title { margin: 34px 0 8px; font-size: 32px; }
+    .section-lead { margin: 0 0 18px; color: #aaa; max-width: 780px; }
+
+    .tier-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 6px 0 18px;
+    }
+
+    .tier-preview .label { color: #999; font-weight: bold; font-size: 14px; }
+
+    .tier-btn {
+      padding: 9px 16px;
+      border: 1px solid #ffffff30;
+      border-radius: 25px;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .tier-btn[aria-pressed="true"] {
+      background: #f3ca71;
+      border-color: #f3ca71;
+      color: #171021;
+    }
+
+    .preview-note { color: #888; font-size: 13px; }
+
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+    }
+
+    .tool {
+      position: relative;
+      padding: 24px;
+      border: 1px solid #ffffff18;
+      border-radius: 20px;
+      background: #ffffff08;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tool:hover { border-color: #ffffff35; transform: translateY(-2px); }
+
+    .tool-icon { font-size: 34px; }
+
+    .tool h3 { margin: 12px 0 4px; font-size: 22px; }
+
+    .tool .room {
+      color: #c9a7eb;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .tool p { margin: 8px 0 0; color: #aaa; flex: 1; }
+
+    .tool-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .chip {
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: #ffffff0c;
+      color: #bbb;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .chip.tier-starter { background: #5b1aa633; color: #d9c2ff; }
+    .chip.tier-creator { background: #7a2ea633; color: #e9caff; }
+    .chip.tier-pro { background: #f3ca7122; color: #f3ca71; }
+    .chip.live { background: rgba(50, 180, 90, .14); color: #baffca; }
+
+    .tool .open-link {
+      display: inline-block;
+      margin-top: 4px;
+      color: #f3ca71;
+      font-weight: bold;
+    }
+
+    .tool.locked { opacity: .72; }
+
+    .lock-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #f3ca7140;
+      border-radius: 12px;
+      background: #f3ca7112;
+      color: #f3ca71;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .demo-panel {
+      padding: 28px;
+      margin-top: 8px;
+      border: 1px solid #ffffff18;
+      border-radius: 22px;
+      background: #ffffff08;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .demo h3 { margin-top: 0; font-size: 22px; }
+    .demo p { color: #aaa; }
+
+    .demo label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .demo input, .demo select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #ffffff20;
+      border-radius: 12px;
+      background: #11111d;
+      color: #fff;
+      font: inherit;
+    }
+
+    .demo .button { margin-top: 14px; width: 100%; }
+
+    .demo-output {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid #ffffff18;
+      border-radius: 12px;
+      background: #11111d;
+      color: #e7d5ff;
+      white-space: pre-wrap;
+      min-height: 56px;
+    }
+
+    .demo-output:empty { display: none; }
+
+    .preview-count { margin-top: 12px; color: #999; font-size: 14px; }
+
+    .billing-toggle {
+      display: inline-flex;
+      border: 1px solid #ffffff30;
+      border-radius: 25px;
+      overflow: hidden;
+      margin: 6px 0 20px;
+    }
+
+    .billing-toggle button {
+      padding: 10px 20px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .billing-toggle button[aria-pressed="true"] {
+      background: #f3ca71;
+      color: #171021;
+    }
+
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .plan {
+      padding: 26px;
+      border: 1px solid #ffffff18;
+      border-radius: 22px;
+      background: #ffffff08;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .plan.featured {
+      border-color: #f3ca71;
+      background:
+        radial-gradient(420px 200px at 50% -40px, #5b1aa655, transparent 70%),
+        #ffffff0a;
+    }
+
+    .plan .pop {
+      align-self: flex-start;
+      padding: 5px 11px;
+      border-radius: 20px;
+      background: #f3ca71;
+      color: #171021;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .plan h3 { margin: 12px 0 2px; font-size: 26px; }
+    .plan .tagline { margin: 0; color: #aaa; }
+
+    .price {
+      margin: 16px 0 2px;
+      font-size: 42px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .price .per { font-size: 16px; color: #999; font-weight: normal; }
+    .annual-note { color: #f3ca71; font-size: 13px; font-weight: bold; min-height: 20px; }
+
+    .plan ul { margin: 14px 0 20px; padding-left: 20px; color: #ccc; flex: 1; }
+    .plan li { margin: 7px 0; }
+
+    .plan .button { width: 100%; }
+
+    .plan-status {
+      margin-top: 12px;
+      color: #bbb;
+      font-size: 14px;
+      text-align: center;
+      min-height: 22px;
+    }
+
+    .free-row {
+      margin-top: 18px;
+      padding: 20px 22px;
+      border: 1px solid #ffffff18;
+      border-radius: 18px;
+      background: #ffffff08;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .free-row p { margin: 0; color: #bbb; }
+
+    .table-wrap { overflow-x: auto; margin-top: 8px; }
+
+    table.compare {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 15px;
+    }
+
+    table.compare th, table.compare td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #ffffff14;
+      text-align: left;
+    }
+
+    table.compare th { color: #f3ca71; }
+    table.compare td { color: #ccc; }
+    table.compare td.yes { color: #baffca; font-weight: bold; }
+    table.compare td.no { color: #777; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .step {
+      padding: 22px;
+      border: 1px solid #ffffff18;
+      border-radius: 18px;
+      background: #ffffff08;
+    }
+
+    .step-num {
+      display: inline-flex;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #f3ca71;
+      color: #171021;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .step h3 { margin: 14px 0 6px; font-size: 20px; }
+    .step p { margin: 0; color: #aaa; }
+
+    .faq details {
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      border: 1px solid #ffffff18;
+      border-radius: 16px;
+      background: #ffffff08;
+    }
+
+    .faq summary { font-weight: bold; cursor: pointer; font-size: 17px; }
+    .faq p { color: #aaa; margin-bottom: 0; }
+
+    .join-panel {
+      padding: 38px 25px;
+      margin-top: 28px;
+      border: 1px solid #ffffff18;
+      border-radius: 22px;
+      background: #ffffff08;
+      text-align: center;
+    }
+
+    .join-panel h2 { margin-top: 0; font-size: 32px; }
+
+    .join-panel p {
+      max-width: 650px;
+      margin: 0 auto 20px;
+      color: #aaa;
+    }
+
+    footer {
+      padding: 30px 15px;
+      border-top: 1px solid #ffffff18;
+      color: #888;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .free-row { flex-direction: column; align-items: flex-start; }
+      .free-row .button { width: 100%; }
+    }
+  </style>
+<link rel="stylesheet" href="starrise-brand.css">
+<link rel="icon" type="image/png" href="starrise-logo.png">
+</head>
+
+<body>
+
+<header>
+  <a class="logo starrise-brand" href="index.html" aria-label="StarRise — Home"><img src="starrise-logo.png" alt="StarRise by FAM ENT" width="1697" height="927" decoding="async"></a>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="creator-studio.html">Creator Studio</a>
+    <a href="studio.html">Recording Studio</a>
+    <a href="ai-hub.html" aria-current="page">AI Hub</a>
+    <a href="community.html">Community</a>
+    <a href="members.html">Members</a>
+    <a href="ecosystem.html">Ecosystem</a>
+    <a href="marketplace.html">Store</a>
+    <a href="services.html">Services</a>
+    <a href="opportunities.html">Opportunities</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="eyebrow">Omniforge · The StarRise AI Hub</div>
+
+    <h1>Build Whatever You <span class="gold">Hear in Your Head</span></h1>
+
+    <p>
+      Omniforge is Fam Entertainment's AI service for creators — tools that help you make and build whatever you have in mind: the song, the beat, the cover, the rollout. Everybody eats. Every talent deserves a chance.
+    </p>
+
+    <p class="mission">Talent is everywhere. Opportunity is not. We change that.</p>
+
+    <span class="stage-badge">Subscriptions open at launch</span>
+
+    <div class="hero-actions">
+      <a class="button gold" href="#pricing">See Plans</a>
+      <a class="button secondary" href="#demo">Try a Preview Demo</a>
+      <a class="button secondary" href="join.html">Join StarRise Free</a>
+    </div>
+  </section>
+
+  <aside class="notice-bar" data-paypal-notice aria-label="Subscription checkout availability">
+    <strong>PayPal payments are awaiting activation.</strong>
+    <p>Checkout will become available after PayPal marketplace approval and seller setup are verified. No payment is collected while checkout is paused.</p>
+  </aside>
+
+  <h2 class="section-title" id="tools">The Tools</h2>
+  <p class="section-lead">
+    Omniforge wraps AI help around the StarRise rooms you already know — Song, Beat, Audio, Art, Story, and Stage — plus tools for releasing and growing. Use the preview switch to see exactly what each plan unlocks.
+  </p>
+
+  <div class="tier-preview" role="group" aria-label="Preview plan gating">
+    <span class="label">Preview as:</span>
+    <button type="button" class="tier-btn" data-preview-tier="free" aria-pressed="true">Free</button>
+    <button type="button" class="tier-btn" data-preview-tier="starter" aria-pressed="false">Starter</button>
+    <button type="button" class="tier-btn" data-preview-tier="creator" aria-pressed="false">Creator</button>
+    <button type="button" class="tier-btn" data-preview-tier="pro" aria-pressed="false">Pro</button>
+    <span class="preview-note">Preview only — plan gating activates when subscriptions launch.</span>
+  </div>
+
+  <section class="tools" id="toolGrid" aria-live="polite">
+    <article class="tool" data-min-tier="starter">
+      <div class="tool-icon">✍️</div>
+      <div class="room">Song Room</div>
+      <h3>Song Spark</h3>
+      <p>Hook ideas, lyric starters, and song-structure help that turn a line in your head into a full song skeleton.</p>
+      <div class="tool-meta">
+        <span class="chip tier-starter">Starter+</span>
+        <span class="chip">AI upgrade</span>
+      </div>
+      <a class="open-link" href="creator-studio.html">Open the Song Room →</a>
+      <div class="lock-note" hidden>🔒 Included with Starter and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="starter">
+      <div class="tool-icon">📣</div>
+      <div class="room">Grow</div>
+      <h3>Promo Writer</h3>
+      <p>Captions, bios, and release blurbs in your voice — posts that sound like you on your best day.</p>
+      <div class="tool-meta">
+        <span class="chip tier-starter">Starter+</span>
+        <span class="chip">New build</span>
+      </div>
+      <a class="open-link" href="#demo">Try the preview demo →</a>
+      <div class="lock-note" hidden>🔒 Included with Starter and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="starter">
+      <div class="tool-icon">🎨</div>
+      <div class="room">Art Room</div>
+      <h3>Cover Art Studio</h3>
+      <p>Cover concepts generated from your sound and story, finished on the Art Room canvas at release-ready sizes.</p>
+      <div class="tool-meta">
+        <span class="chip tier-starter">Starter+</span>
+        <span class="chip live">Art Room live</span>
+      </div>
+      <a class="open-link" href="creator-studio.html">Open the Art Room →</a>
+      <div class="lock-note" hidden>🔒 Included with Starter and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="starter">
+      <div class="tool-icon">🎬</div>
+      <div class="room">Story · Stage</div>
+      <h3>Story &amp; Stage Coach</h3>
+      <p>Video concepts, shot lists, setlists, and rehearsal plans — walk in ready, every time.</p>
+      <div class="tool-meta">
+        <span class="chip tier-starter">Starter+</span>
+        <span class="chip live">Rooms live</span>
+      </div>
+      <a class="open-link" href="creator-studio.html">Open Creator Studio →</a>
+      <div class="lock-note" hidden>🔒 Included with Starter and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="creator">
+      <div class="tool-icon">🥁</div>
+      <div class="room">Beat Desk</div>
+      <h3>Beat Builder AI</h3>
+      <p>Groove, chord, and pattern suggestions that drop straight into Studio Pro's kits, synths, and drum pads.</p>
+      <div class="tool-meta">
+        <span class="chip tier-creator">Creator+</span>
+        <span class="chip live">Studio Pro live</span>
+      </div>
+      <a class="open-link" href="studio.html">Open Studio Pro →</a>
+      <div class="lock-note" hidden>🔒 Included with Creator and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="creator">
+      <div class="tool-icon">🎤</div>
+      <div class="room">Audio Room</div>
+      <h3>Vocal Coach</h3>
+      <p>Pitch, timing, and cleanup feedback on your takes, with practice drills matched to your voice.</p>
+      <div class="tool-meta">
+        <span class="chip tier-creator">Creator+</span>
+        <span class="chip live">Vocal Pro live</span>
+      </div>
+      <a class="open-link" href="studio-vocal-pro.html">Open Vocal Pro →</a>
+      <div class="lock-note" hidden>🔒 Included with Creator and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="creator">
+      <div class="tool-icon">🗓️</div>
+      <div class="room">Grow</div>
+      <h3>Release Planner</h3>
+      <p>A week-by-week rollout plan for your drop — teasers, pre-saves, show dates, and follow-ups, mapped for you.</p>
+      <div class="tool-meta">
+        <span class="chip tier-creator">Creator+</span>
+        <span class="chip">New build</span>
+      </div>
+      <a class="open-link" href="opportunities.html">See Opportunities →</a>
+      <div class="lock-note" hidden>🔒 Included with Creator and up</div>
+    </article>
+
+    <article class="tool" data-min-tier="pro">
+      <div class="tool-icon">🎚️</div>
+      <div class="room">Audio Room</div>
+      <h3>Mastering Assist</h3>
+      <p>AI mix feedback and finishing chains that take your record from demo to release-ready.</p>
+      <div class="tool-meta">
+        <span class="chip tier-pro">Pro</span>
+        <span class="chip live">Studio Pro live</span>
+      </div>
+      <a class="open-link" href="studio.html">Open Studio Pro →</a>
+      <div class="lock-note" hidden>🔒 Included with Pro</div>
+    </article>
+
+    <article class="tool" data-min-tier="pro">
+      <div class="tool-icon">📈</div>
+      <div class="room">Grow</div>
+      <h3>Audience Coach</h3>
+      <p>A content calendar and posting plan built around your music, your city, and your real life.</p>
+      <div class="tool-meta">
+        <span class="chip tier-pro">Pro</span>
+        <span class="chip">New build</span>
+      </div>
+      <a class="open-link" href="community.html">Open Community →</a>
+      <div class="lock-note" hidden>🔒 Included with Pro</div>
+    </article>
+
+    <article class="tool" data-min-tier="pro">
+      <div class="tool-icon">🤝</div>
+      <div class="room">Grow</div>
+      <h3>Collab Match</h3>
+      <p>AI-matched collaborators — producers, writers, vocalists, and shooters whose sound fits yours.</p>
+      <div class="tool-meta">
+        <span class="chip tier-pro">Pro</span>
+        <span class="chip">New build</span>
+      </div>
+      <a class="open-link" href="members.html">Browse Members →</a>
+      <div class="lock-note" hidden>🔒 Included with Pro</div>
+    </article>
+  </section>
+
+  <h2 class="section-title" id="demo">Try a Taste</h2>
+  <p class="section-lead">
+    Two preview demos run right here in your browser — a small taste of Song Spark and Promo Writer. The full Omniforge AI tools launch with subscriptions. Free previews: <strong>3 builds</strong>.
+  </p>
+
+  <section class="demo-panel">
+    <div class="demo-grid">
+      <div class="demo">
+        <h3>✍️ Hook Spark <span class="chip tier-starter">Preview</span></h3>
+        <p>Give it a topic and a mood. Get hook lines you can sing today.</p>
+        <label for="hookTopic">What is the song about?</label>
+        <input id="hookTopic" type="text" placeholder="e.g. working nights, chasing the dream" maxlength="80">
+        <label for="hookMood">Mood</label>
+        <select id="hookMood">
+          <option value="grind">Grind — hungry and focused</option>
+          <option value="celebration">Celebration — we made it</option>
+          <option value="heart">Heart — real feelings</option>
+          <option value="hometown">Hometown — where I'm from</option>
+        </select>
+        <button type="button" class="button gold" id="hookGo">Spark My Hook</button>
+        <div class="demo-output" id="hookOut" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="demo">
+        <h3>📣 Promo Caption Writer <span class="chip tier-starter">Preview</span></h3>
+        <p>Drop your project name and vibe. Get captions ready to post.</p>
+        <label for="promoProject">Project or song name</label>
+        <input id="promoProject" type="text" placeholder="e.g. Midnight Shift (new single)" maxlength="80">
+        <label for="promoVibe">Vibe</label>
+        <select id="promoVibe">
+          <option value="drop">New drop energy</option>
+          <option value="grateful">Grateful / everybody eats</option>
+          <option value="teaser">Teaser — coming soon</option>
+          <option value="live">Live show invite</option>
+        </select>
+        <button type="button" class="button gold" id="promoGo">Write My Captions</button>
+        <div class="demo-output" id="promoOut" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="preview-count" id="previewCount" role="status" aria-live="polite"></p>
+  </section>
+
+  <h2 class="section-title" id="pricing">Plans &amp; Pricing</h2>
+  <p class="section-lead">
+    One build = one AI generation or guided session. Every plan can be cancelled anytime. Annual billing is about two months free.
+  </p>
+
+  <div class="billing-toggle" role="group" aria-label="Billing period">
+    <button type="button" id="billMonthly" aria-pressed="true">Monthly</button>
+    <button type="button" id="billAnnual" aria-pressed="false">Annual</button>
+  </div>
+
+  <section class="plans">
+    <article class="plan" data-plan-card="starter">
+      <h3>Starter</h3>
+      <p class="tagline">For creators getting started.</p>
+      <p class="price"><span data-price>$9.99</span><span class="per" data-per> / month</span></p>
+      <p class="annual-note" data-annual-note></p>
+      <ul>
+        <li><strong>10 AI builds a month</strong> — a few builds to get moving</li>
+        <li>Song Spark — hooks &amp; lyric starters</li>
+        <li>Promo Writer — captions &amp; bios</li>
+        <li>Cover Art Studio concepts</li>
+        <li>Story &amp; Stage Coach prompts</li>
+        <li>Help getting started — setup guide &amp; first-build walkthrough</li>
+      </ul>
+      <button type="button" class="button gold" data-subscribe="starter">Subscribe — Starter</button>
+      <p class="plan-status" data-plan-status role="status" aria-live="polite"></p>
+    </article>
+
+    <article class="plan featured" data-plan-card="creator">
+      <span class="pop">Most Popular</span>
+      <h3>Creator</h3>
+      <p class="tagline">For creators releasing consistently.</p>
+      <p class="price"><span data-price>$19.99</span><span class="per" data-per> / month</span></p>
+      <p class="annual-note" data-annual-note></p>
+      <ul>
+        <li><strong>40 AI builds a month</strong> — more builds, more AI help</li>
+        <li>Everything in Starter</li>
+        <li>Beat Builder AI — grooves into Studio Pro</li>
+        <li>Vocal Coach — pitch, timing &amp; cleanup feedback</li>
+        <li>Release Planner — week-by-week rollouts</li>
+        <li>Cover Art Studio — full sizes, no limits on exports</li>
+      </ul>
+      <button type="button" class="button gold" data-subscribe="creator">Subscribe — Creator</button>
+      <p class="plan-status" data-plan-status role="status" aria-live="polite"></p>
+    </article>
+
+    <article class="plan" data-plan-card="pro">
+      <h3>Pro</h3>
+      <p class="tagline">For creators building a catalog and a career.</p>
+      <p class="price"><span data-price>$39.99</span><span class="per" data-per> / month</span></p>
+      <p class="annual-note" data-annual-note></p>
+      <ul>
+        <li><strong>150 AI builds a month</strong> — the most builds</li>
+        <li>Everything unlocked — every Omniforge tool</li>
+        <li>Mastering Assist — release-ready finishing</li>
+        <li>Audience Coach — content calendar &amp; posting plan</li>
+        <li>Collab Match — matched collaborators</li>
+        <li>Priority help — first in line, every time</li>
+        <li>Early access to new tools as they drop</li>
+      </ul>
+      <button type="button" class="button gold" data-subscribe="pro">Subscribe — Pro</button>
+      <p class="plan-status" data-plan-status role="status" aria-live="polite"></p>
+    </article>
+  </section>
+
+  <div class="free-row">
+    <p><strong>Start free.</strong> A StarRise account is free — use the preview demos, the community, and the studios today. Upgrade when Omniforge subscriptions open.</p>
+    <a class="button secondary" href="join.html">Create Your Free Account</a>
+  </div>
+
+  <h2 class="section-title">Compare Plans</h2>
+  <div class="table-wrap">
+    <table class="compare">
+      <thead>
+        <tr>
+          <th scope="col">Tool</th>
+          <th scope="col">Free</th>
+          <th scope="col">Starter</th>
+          <th scope="col">Creator</th>
+          <th scope="col">Pro</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>AI builds per month</td><td>3 previews</td><td>10</td><td>40</td><td>150</td></tr>
+        <tr><td>Song Spark (hooks &amp; lyrics)</td><td class="yes">Preview</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Promo Writer (captions &amp; bios)</td><td class="yes">Preview</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Cover Art Studio</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Story &amp; Stage Coach</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Beat Builder AI</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Vocal Coach</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Release Planner</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+        <tr><td>Mastering Assist</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+        <tr><td>Audience Coach</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+        <tr><td>Collab Match</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+        <tr><td>Support</td><td>Community</td><td>Getting-started help</td><td>Standard</td><td>Priority</td></tr>
+        <tr><td>Cancel anytime</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section-title" id="how">How Subscriptions Will Work</h2>
+  <section class="steps">
+    <div class="step">
+      <span class="step-num">1</span>
+      <h3>Pick your plan</h3>
+      <p>Choose Starter, Creator, or Pro — monthly or annual. Cancel anytime, no lock-in.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">2</span>
+      <h3>Check out with PayPal</h3>
+      <p>Secure PayPal checkout activates the moment StarRise's PayPal approval completes. Until then, no payment is collected.</p>
+    </div>
+    <div class="step">
+      <span class="step-num">3</span>
+      <h3>Your tools unlock</h3>
+      <p>Your plan attaches to your StarRise account and your Omniforge tools open across the studios.</p>
+    </div>
+  </section>
+
+  <h2 class="section-title" id="faq">Questions</h2>
+  <section class="faq">
+    <details>
+      <summary>What is Omniforge?</summary>
+      <p>Omniforge is the StarRise AI Hub — Fam Entertainment's AI services for creators. It helps you build and create whatever you have in mind: songs, beats, cover art, promo, release plans, and more, wrapped around the StarRise studios.</p>
+    </details>
+    <details>
+      <summary>What counts as one AI build?</summary>
+      <p>One build is one AI generation or one guided AI session — for example, a set of hook ideas, a beat pattern session, or a cover concept. Your plan's monthly builds refresh every billing cycle.</p>
+    </details>
+    <details>
+      <summary>When can I subscribe?</summary>
+      <p>Subscriptions open as soon as StarRise's PayPal payment approval is complete. The Subscribe buttons on this page are wired and ready — they activate at launch, and no payment is collected before then. Join StarRise free today to be first in line.</p>
+    </details>
+    <details>
+      <summary>Can I cancel anytime?</summary>
+      <p>Yes. Every Omniforge plan is buyer-can-cancel: cancel whenever you want and keep access until the end of your paid period. What you create with the tools is yours.</p>
+    </details>
+    <details>
+      <summary>Do I need a paid plan to use StarRise?</summary>
+      <p>No. StarRise accounts, the community, Creator Studio, and Studio Pro stay free to create with. Omniforge plans add AI builds and AI help on top — they never lock away your own work.</p>
+    </details>
+    <details>
+      <summary>Monthly or annual?</summary>
+      <p>Both. Monthly is Starter $9.99, Creator $19.99, Pro $39.99. Annual is $99, $199, and $399 — about two months free.</p>
+    </details>
+  </section>
+
+  <section class="join-panel">
+    <h2>Be First in Line</h2>
+    <p>
+      Omniforge subscriptions open at launch. Create your free StarRise account now, try the preview demos, and your tools will be ready to unlock the moment checkout goes live.
+    </p>
+    <a class="button gold" href="join.html">Create Your StarRise Account</a>
+    <a class="button secondary" href="creator-studio.html">Open Creator Studio</a>
+  </section>
+
+</main>
+
+<footer>
+  ⭐ StarRise — Where Talent Rises.
+  <p style="font-size:12px;line-height:1.5">Omniforge by Fam Entertainment LLC · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="refund-policy.html">Refunds</a> · <a href="support.html">Support</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="css/payments.js?v=20261010-2"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------------------------------------
+     Omniforge AI Hub — plan data, gating preview, demos, checkout.
+
+     LAUNCH GATE: subscription checkout activates only when the
+     PayPal platform status reports live payments enabled (the same
+     gate used by css/payments.js). Until StarRise's PayPal
+     Connected Path approval completes, Subscribe buttons explain
+     that checkout opens at launch and NO payment is taken.
+
+     SERVER TODO at launch (see omniforge-README.md):
+       1. Create PayPal billing plans for starter/creator/pro
+          (monthly + annual) under the Connected Path app.
+       2. Add Supabase Edge Function "paypal-live-create-subscription"
+          returning { environment:'live', subscription_id,
+          approval_url } after verifying the signed-in user.
+       3. Add return handling (kind=subscription) + webhook to set
+          entitlements in an omniforge_subscriptions table.
+       4. Read the entitlement in tool gating (replace preview).
+     --------------------------------------------------------------- */
+
+  var PLANS = {
+    starter: { name: 'Starter', monthly: 9.99, annual: 99 },
+    creator: { name: 'Creator', monthly: 19.99, annual: 199 },
+    pro: { name: 'Pro', monthly: 39.99, annual: 399 }
+  };
+
+  var TIER_ORDER = { free: 0, starter: 1, creator: 2, pro: 3 };
+  var billing = 'monthly';
+  var previewTier = 'free';
+
+  /* ---------- Billing toggle ---------- */
+  var monthlyBtn = document.getElementById('billMonthly');
+  var annualBtn = document.getElementById('billAnnual');
+
+  function money(value) {
+    return '$' + value.toFixed(2).replace(/\.00$/, '');
+  }
+
+  function renderBilling() {
+    monthlyBtn.setAttribute('aria-pressed', String(billing === 'monthly'));
+    annualBtn.setAttribute('aria-pressed', String(billing === 'annual'));
+
+    document.querySelectorAll('[data-plan-card]').forEach(function (card) {
+      var plan = PLANS[card.getAttribute('data-plan-card')];
+      if (!plan) return;
+      var price = card.querySelector('[data-price]');
+      var per = card.querySelector('[data-per]');
+      var note = card.querySelector('[data-annual-note]');
+      if (billing === 'annual') {
+        price.textContent = money(plan.annual);
+        per.textContent = ' / year';
+        note.textContent = 'About 2 months free vs monthly';
+      } else {
+        price.textContent = money(plan.monthly);
+        per.textContent = ' / month';
+        note.textContent = '';
+      }
+    });
+  }
+
+  monthlyBtn.addEventListener('click', function () { billing = 'monthly'; renderBilling(); });
+  annualBtn.addEventListener('click', function () { billing = 'annual'; renderBilling(); });
+  renderBilling();
+
+  /* ---------- Plan-gating preview ---------- */
+  function renderGating() {
+    document.querySelectorAll('[data-preview-tier]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-preview-tier') === previewTier));
+    });
+
+    document.querySelectorAll('#toolGrid .tool').forEach(function (tool) {
+      var minTier = tool.getAttribute('data-min-tier');
+      var locked = TIER_ORDER[previewTier] < TIER_ORDER[minTier];
+      tool.classList.toggle('locked', locked);
+      var note = tool.querySelector('.lock-note');
+      if (note) note.hidden = !locked;
+    });
+  }
+
+  document.querySelectorAll('[data-preview-tier]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      previewTier = btn.getAttribute('data-preview-tier');
+      renderGating();
+    });
+  });
+  renderGating();
+
+  /* ---------- Preview demos (browser-only taste of the tools) ---------- */
+  var PREVIEW_LIMIT = 3;
+  var PREVIEW_KEY = 'omniforge_preview_used';
+  var previewUsed = 0;
+
+  try {
+    previewUsed = parseInt(sessionStorage.getItem(PREVIEW_KEY) || '0', 10) || 0;
+  } catch (error) {
+    previewUsed = 0;
+  }
+
+  var previewCount = document.getElementById('previewCount');
+
+  function renderPreviewCount() {
+    var left = Math.max(0, PREVIEW_LIMIT - previewUsed);
+    previewCount.textContent = left > 0
+      ? 'Free previews left in this visit: ' + left + ' of ' + PREVIEW_LIMIT + '. Subscriptions unlock full builds at launch.'
+      : 'Free previews used up — pick a plan below and you will be ready the moment checkout opens.';
+  }
+
+  function usePreview() {
+    if (previewUsed >= PREVIEW_LIMIT) return false;
+    previewUsed += 1;
+    try { sessionStorage.setItem(PREVIEW_KEY, String(previewUsed)); } catch (error) { /* preview still works */ }
+    renderPreviewCount();
+    return true;
+  }
+
+  function pick(list, seed) {
+    return list[Math.abs(seed) % list.length];
+  }
+
+  function seedFrom(text) {
+    var hash = 0;
+    for (var i = 0; i < text.length; i += 1) {
+      hash = (hash * 31 + text.charCodeAt(i)) | 0;
+    }
+    return hash + previewUsed * 7;
+  }
+
+  var HOOKS = {
+    grind: [
+      'Clock in, lights low, but my name gon\' glow — {topic} on my mind and I\'m ready to go',
+      'They sleep on the kid, I just stack and I grow — {topic}, watch me turn it to gold',
+      'No handouts, no shortcuts, I carry my load — {topic} made me, now I\'m taking the throne'
+    ],
+    celebration: [
+      'We came from the bottom, now the whole team glow — {topic}, yeah, we already know',
+      'Hands up if you made it through the rain — {topic}, now we poppin\' like champagne',
+      'Everybody eats when the fam gets paid — {topic}, we gon\' shine today'
+    ],
+    heart: [
+      'If you ever loved me, let the whole world know — {topic} still got a hold on my soul',
+      'I been carrying {topic} in my chest too long — turn the pain to a melody, make it a song',
+      'Real ones stay when the lights get low — {topic}, I just needed you to know'
+    ],
+    hometown: [
+      'From the block to the stage, yeah, my city gon\' know — {topic} raised me, watch me glow',
+      'Carolina nights, yeah, the streetlights glow — {topic} in my blood everywhere I go',
+      'I rep where I\'m from till the day I go — {topic}, let the whole world know'
+    ]
+  };
+
+  var CAPTIONS = {
+    drop: [
+      '{project} OUT NOW 🚀 This one came from real life — run it up and tell me your favorite line. #StarRise #NewMusic',
+      'It\'s here. {project} — made for everybody chasing something bigger. Link in bio ⭐ #EverybodyEats',
+      'New music alert: {project} just dropped. Charlotte, this one is ours. #StarRiseByFamEnt'
+    ],
+    grateful: [
+      'Grateful is an understatement. {project} is for everybody who believed before the proof. Everybody eats. 🙏⭐',
+      'Talent is everywhere. Opportunity is not. We change that. {project} — thank you for rocking with me.',
+      'From my heart to your speakers: {project}. Every stream, every share — it all counts. 💛'
+    ],
+    teaser: [
+      'Something is loading… {project} 👀 Turn your notifications on. #ComingSoon #StarRise',
+      'Y\'all not ready. {project} — the countdown starts now. ⭐',
+      'One more sleep? Nah, stay up with me. {project} on the way. 🔥'
+    ],
+    live: [
+      'Pull up! {project} live — come hear it the way it was meant to be heard. 🎤⭐ #StarRiseLive',
+      'We outside! {project} — bring your people, everybody eats. See you there. 🎶',
+      'Live and direct: {project}. If you love real music, this room is for you. 💛'
+    ]
+  };
+
+  function fill(template, value) {
+    return template.split('{topic}').join(value).split('{project}').join(value);
+  }
+
+  document.getElementById('hookGo').addEventListener('click', function () {
+    var out = document.getElementById('hookOut');
+    var topic = document.getElementById('hookTopic').value.trim();
+    var mood = document.getElementById('hookMood').value;
+    if (!topic) {
+      out.textContent = 'Tell me what the song is about first — one line is enough.';
+      return;
+    }
+    if (!usePreview()) {
+      out.textContent = 'That was your last free preview. Starter unlocks Song Spark builds at launch — pick a plan below to be ready.';
+      return;
+    }
+    var seed = seedFrom(topic + mood);
+    var lines = HOOKS[mood] || HOOKS.grind;
+    out.textContent =
+      'Hook sparks for "' + topic + '":\n\n' +
+      '1. ' + fill(pick(lines, seed), topic) + '\n' +
+      '2. ' + fill(pick(lines, seed + 1), topic) + '\n' +
+      '3. ' + fill(pick(lines, seed + 2), topic) + '\n\n' +
+      'Sing the one that sticks. Song Spark builds the full verse at launch.';
+  });
+
+  document.getElementById('promoGo').addEventListener('click', function () {
+    var out = document.getElementById('promoOut');
+    var project = document.getElementById('promoProject').value.trim();
+    var vibe = document.getElementById('promoVibe').value;
+    if (!project) {
+      out.textContent = 'Drop your project or song name first.';
+      return;
+    }
+    if (!usePreview()) {
+      out.textContent = 'That was your last free preview. Promo Writer comes with Starter at launch — pick a plan below to be ready.';
+      return;
+    }
+    var seed = seedFrom(project + vibe);
+    var lines = CAPTIONS[vibe] || CAPTIONS.drop;
+    out.textContent =
+      'Captions for "' + project + '":\n\n' +
+      '1. ' + fill(pick(lines, seed), project) + '\n' +
+      '2. ' + fill(pick(lines, seed + 1), project) + '\n' +
+      '3. ' + fill(pick(lines, seed + 2), project);
+  });
+
+  renderPreviewCount();
+
+  /* ---------- Subscription checkout (launch-gated) ---------- */
+  function planStatus(card, message) {
+    var el = card ? card.querySelector('[data-plan-status]') : null;
+    if (el) el.textContent = message;
+  }
+
+  function trustedPayPalUrl(value) {
+    try {
+      var url = new URL(value);
+      if (url.protocol !== 'https:' || url.hostname !== 'www.paypal.com' || url.username || url.password) return '';
+      return url.href;
+    } catch (error) {
+      return '';
+    }
+  }
+
+  async function startSubscription(planId, button) {
+    var card = button.closest('[data-plan-card]');
+    var plan = PLANS[planId];
+    if (!plan) return;
+
+    button.disabled = true;
+    planStatus(card, 'Checking checkout status…');
+
+    try {
+      if (!window.supabase || !window.StarRisePayments) {
+        throw new Error('Checkout opens at launch. No payment has been taken.');
+      }
+
+      var status = await window.StarRisePayments.platform(true);
+      window.StarRisePayments.notice(status);
+
+      if (!window.StarRisePayments.enabled(status)) {
+        planStatus(card, 'Subscriptions open at launch — PayPal activation is still completing. No payment taken. Join free to be first in line.');
+        return;
+      }
+
+      /* Live path (activates with Connected Path approval):
+         requires the paypal-live-create-subscription Edge Function
+         described in omniforge-README.md. */
+      var client = window.StarRisePayments.client();
+      var auth = await client.auth.getUser();
+      if (!auth.data || !auth.data.user || auth.data.user.is_anonymous) {
+        window.location.assign('login.html?redirect=' + encodeURIComponent('ai-hub.html#pricing'));
+        return;
+      }
+
+      var result = await window.StarRisePayments.invoke('paypal-live-create-subscription', {
+        plan_id: planId,
+        billing: billing
+      });
+
+      var target = trustedPayPalUrl(result && result.approval_url);
+      if (!result || result.environment !== 'live' || !result.subscription_id || !target) {
+        throw new Error('StarRise could not verify this subscription checkout. No payment has been taken.');
+      }
+
+      planStatus(card, 'Redirecting to PayPal to confirm your ' + plan.name + ' subscription…');
+      window.location.assign(target);
+    } catch (error) {
+      var message = (error && error.message) || '';
+      var friendly = /No payment|awaiting activation|sign in|opens at launch|PayPal could not|could not verify/i.test(message);
+      planStatus(card, friendly ? message : 'Checkout opens at launch. No payment has been taken.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  document.querySelectorAll('[data-subscribe]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      startSubscription(button.getAttribute('data-subscribe'), button);
+    });
+  });
+
+  /* Reflect live payment status in the notice bar on load. */
+  (async function () {
+    try {
+      if (window.StarRisePayments) {
+        var status = await window.StarRisePayments.platform();
+        window.StarRisePayments.notice(status);
+      }
+    } catch (error) {
+      /* Static launch copy stays in place. */
+    }
+  })();
+})();
+</script>
+</body>
+</html>
