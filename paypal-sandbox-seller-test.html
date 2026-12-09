@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -190,6 +191,16 @@ Start Sandbox Seller Test
   <div class="result" id="connectionResult"></div>
 </div>
 
+<div id="disconnectCheck">
+  <p>
+  Disconnect the PayPal sandbox seller account from StarRise.
+  </p>
+  <button class="secondary" id="disconnectButton" disabled>
+    Disconnect PayPal
+  </button>
+  <div class="result" id="disconnectResult"></div>
+</div>
+
 </section>
 
 <footer>
@@ -257,6 +268,16 @@ const newReferralButton =
 
 const checkButton =
   document.getElementById("checkButton");
+
+const disconnectButton =
+  document.getElementById("disconnectButton");
+
+const disconnectResult =
+  document.getElementById("disconnectResult");
+
+// Verbatim disconnect disclaimer required by PayPal engineering feedback.
+const DISCONNECT_DISCLAIMER =
+  "Disconnecting your PayPal account will prevent you from offering PayPal services and products on your website. Do you wish to continue?";
 
 const connectionResult =
   document.getElementById("connectionResult");
@@ -422,6 +443,7 @@ async function checkAdmin() {
 
     startButton.disabled = false;
     checkButton.disabled = false;
+    disconnectButton.disabled = false;
 
     const saved = loadReferral();
 
@@ -561,6 +583,91 @@ newReferralButton.addEventListener(
 
 checkAdmin();
 
+disconnectButton.addEventListener(
+  "click",
+  async () => {
+
+    if (!currentUser) return;
+
+    if (!window.confirm(DISCONNECT_DISCLAIMER)) return;
+
+    disconnectButton.disabled = true;
+    disconnectResult.replaceChildren();
+
+    const progress = document.createElement("p");
+    progress.textContent =
+      "Disconnecting PayPal sandbox seller...";
+    disconnectResult.appendChild(progress);
+
+    try {
+      const {
+        data: sessionData,
+        error: sessionError
+      } = await supabase.auth.getSession();
+
+      if (
+        sessionError ||
+        !sessionData.session?.access_token
+      ) {
+        throw new Error(
+          "Your StarRise session expired. Sign in again."
+        );
+      }
+
+      const response = await fetch(
+        SUPABASE_URL +
+        "/functions/v1/paypal-sandbox-seller-disconnect",
+        {
+          method: "POST",
+
+          headers: {
+            Authorization:
+              "Bearer " +
+              sessionData.session.access_token,
+
+            apikey: SUPABASE_ANON_KEY,
+
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+            confirm_disconnect: true
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error ||
+          "Seller disconnect failed."
+        );
+      }
+
+      disconnectResult.replaceChildren();
+
+      const item = document.createElement("p");
+      item.textContent =
+        data.message ||
+        "PayPal sandbox seller disconnected.";
+      disconnectResult.appendChild(item);
+
+    } catch (error) {
+      disconnectResult.replaceChildren();
+      const item = document.createElement("p");
+      item.textContent =
+        "Disconnect could not finish: " +
+        error.message;
+      disconnectResult.appendChild(item);
+
+    } finally {
+      disconnectButton.disabled = false;
+    }
+  }
+);
+
 checkButton.addEventListener(
   "click",
   async () => {
@@ -656,6 +763,19 @@ checkButton.addEventListener(
       for (const line of lines) {
         const item = document.createElement("p");
         item.textContent = line;
+        connectionResult.appendChild(item);
+      }
+
+      // Seller-facing attention messages required by PayPal engineering
+      // feedback when payments_receivable / primary_email_confirmed are false.
+      const attentionMessages = Array.isArray(data.attention_messages)
+        ? data.attention_messages
+        : [];
+      for (const message of attentionMessages) {
+        const item = document.createElement("p");
+        item.className = "notice";
+        item.setAttribute("role", "alert");
+        item.textContent = message;
         connectionResult.appendChild(item);
       }
 
