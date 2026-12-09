@@ -63,9 +63,16 @@ Deno.serve(async (request: Request) => {
       Authorization: `Bearer ${accessToken}`,
       "Content-Type": "application/json",
     };
-    if (attributionId) headers["PayPal-Partner-Attribution-Id"] = attributionId;
+    headers["PayPal-Partner-Attribution-ID"] = attributionId || "FAMEMT_SP_PPCP";
 
-    const path = `/v1/customer/partners/${encodeURIComponent(partnerMerchantId)}/merchant-integrations?tracking_id=${encodeURIComponent(trackingId)}`;
+    // Account-status validation per PayPal engineering feedback: use the
+    // /merchant-integrations/{merchant_id} path form once the merchant ID
+    // is known; tracking_id lookup until then.
+    const knownMerchantId = typeof account?.paypal_merchant_id === "string" && /^[A-Z0-9]{8,30}$/.test(account.paypal_merchant_id)
+      ? account.paypal_merchant_id : null;
+    const path = knownMerchantId
+      ? `/v1/customer/partners/${encodeURIComponent(partnerMerchantId)}/merchant-integrations/${encodeURIComponent(knownMerchantId)}`
+      : `/v1/customer/partners/${encodeURIComponent(partnerMerchantId)}/merchant-integrations?tracking_id=${encodeURIComponent(trackingId)}`;
     const paypalResponse = await fetch(`${PAYPAL_SANDBOX}${path}`, { method: "GET", headers });
     const remote = await paypalResponse.json().catch(() => null);
     const debugId = paypalResponse.headers.get("PayPal-Debug-Id") ||
@@ -110,6 +117,8 @@ Deno.serve(async (request: Request) => {
         platform_fee: state.permissions.platformFee,
       },
       ready: state.ready,
+      validation: state.validation,
+      attention_messages: state.attentionMessages,
       debug_id: debugId,
       checked_at: now,
     }, 200, cors);
