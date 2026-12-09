@@ -34,7 +34,8 @@ Deno.serve(async (request: Request) => {
       "PayPal-Request-Id": crypto.randomUUID(),
       Prefer: "return=representation",
     };
-    if (attributionId) headers["PayPal-Partner-Attribution-Id"] = attributionId;
+    // BN code required on Orders v2 per PayPal engineering feedback.
+    headers["PayPal-Partner-Attribution-ID"] = attributionId || "FAMEMT_SP_PPCP";
 
     const paypalResponse = await fetch(`${PAYPAL_SANDBOX}/v2/checkout/orders`, {
       method: "POST",
@@ -58,7 +59,15 @@ Deno.serve(async (request: Request) => {
           reference_id: "STARRISE-SANDBOX-TEST",
           custom_id: user.id,
           description: "StarRise PayPal sandbox checkout test",
-          amount: { currency_code: "USD", value: "1.00" },
+          // Orders v2 item detail required by PayPal engineering feedback.
+          items: [{
+            name: "StarRise PayPal sandbox checkout test",
+            unit_amount: { currency_code: "USD", value: "1.00" },
+            quantity: "1",
+            category: "DIGITAL_GOODS",
+          }],
+          amount: { currency_code: "USD", value: "1.00",
+            breakdown: { item_total: { currency_code: "USD", value: "1.00" } } },
         }],
       }),
     });
