@@ -45,3 +45,15 @@ verify_jwt = false
 
 [functions.paypal-live-webhook]
 verify_jwt = false
+
+[functions.paypal-marketplace-create-order]
+verify_jwt = false
+
+[functions.paypal-sandbox-seller-referral]
+verify_jwt = true
+
+[functions.paypal-sandbox-seller-disconnect]
+verify_jwt = true
+
+[functions.paypal-seller-disconnect]
+verify_jwt = false
