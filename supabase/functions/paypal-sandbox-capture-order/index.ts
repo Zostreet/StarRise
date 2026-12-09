@@ -92,7 +92,7 @@ Deno.serve(async (request: Request) => {
       Prefer: "return=representation",
     };
     const attributionId = Deno.env.get("PAYPAL_PARTNER_ATTRIBUTION_ID")?.trim();
-    if (attributionId) headers["PayPal-Partner-Attribution-Id"] = attributionId;
+    headers["PayPal-Partner-Attribution-ID"] = attributionId || "FAMEMT_SP_PPCP";
 
     const captureResponse = await fetch(
       `${PAYPAL_SANDBOX}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`,
