@@ -69,9 +69,9 @@ Deno.serve(async (request: Request) => {
       "PAYPAL_PARTNER_ATTRIBUTION_ID",
     )?.trim();
 
-    if (attribution) {
-      headers["PayPal-Partner-Attribution-Id"] = attribution;
-    }
+    // BN code required on Orders v2 per PayPal engineering feedback.
+    headers["PayPal-Partner-Attribution-ID"] =
+      attribution || "FAMEMT_SP_PPCP";
 
     const orderBody = {
       intent: "CAPTURE",
@@ -83,9 +83,27 @@ Deno.serve(async (request: Request) => {
           payee: {
             merchant_id: sellerId,
           },
+          // Orders v2 item detail required by PayPal engineering feedback.
+          items: [
+            {
+              name: "StarRise marketplace test item",
+              unit_amount: {
+                currency_code: "USD",
+                value: money(TEST_AMOUNT_CENTS),
+              },
+              quantity: "1",
+              category: "DIGITAL_GOODS",
+            },
+          ],
           amount: {
             currency_code: "USD",
             value: money(TEST_AMOUNT_CENTS),
+            breakdown: {
+              item_total: {
+                currency_code: "USD",
+                value: money(TEST_AMOUNT_CENTS),
+              },
+            },
           },
           payment_instruction: {
             disbursement_mode: "INSTANT",
