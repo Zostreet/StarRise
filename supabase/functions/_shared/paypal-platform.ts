@@ -2,6 +2,20 @@
 export const SITE_URL = "https://starrisebyfament.com";
 export const PUBLISHABLE_KEY = "sb_publishable_VVprrzpACjd89clo0tFs4Q_VAKVL3GN";
 export const ORIGINS = new Set([SITE_URL, "https://www.starrisebyfament.com", "https://zostreet.github.io"]);
+// PayPal engineering feedback (Dec 8, 2026, FAMEMT_SP_PPCP IWT Feedback Guide):
+// BN code sent as PayPal-Partner-Attribution-ID on Orders v2 + Partner Referrals.
+export const PAYPAL_BN_CODE = "FAMEMT_SP_PPCP";
+export const PAYPAL_DISCONNECT_DISCLAIMER = "Disconnecting your PayPal account will prevent you from offering PayPal services and products on your website. Do you wish to continue?";
+export const PAYPAL_PAYMENTS_RECEIVABLE_FALSE_MESSAGE = "Attention: You currently cannot receive payments due to restriction on your PayPal account. Please reach out to PayPal Customer Support or connect to https://www.paypal.com for more information.";
+export const PAYPAL_PRIMARY_EMAIL_CONFIRMED_FALSE_MESSAGE = "Attention: Please confirm your email address on https://www.paypal.com/businessprofile/settings in order to receive payments! You currently cannot receive payments.";
+// Seller-facing attention messages required by the feedback guide when the
+// merchant-integrations validation flags are false. Wording is verbatim.
+export function sellerAttentionMessages(status: any): string[] {
+  const messages: string[] = [];
+  if (status?.payments_receivable !== true) messages.push(PAYPAL_PAYMENTS_RECEIVABLE_FALSE_MESSAGE);
+  if (status?.primary_email_confirmed !== true) messages.push(PAYPAL_PRIMARY_EMAIL_CONFIRMED_FALSE_MESSAGE);
+  return messages;
+}
 export class PaymentError extends Error {
   status: number;
   code: string;
@@ -51,15 +65,27 @@ export function sellerReadiness(status: any, clientId: string) {
   const fee = scopes.includes("https://uri.paypal.com/services/payments/partnerfee");
   const denied = (status?.products || []).some((p: any) => ["DENIED", "DECLINED", "REVOKED"].includes(p.vetting_status || p.status));
   const ready = validMerchant(status?.merchant_id) && status.payments_receivable === true && status.primary_email_confirmed === true && payment && refund && fee && !denied;
-  return { ready, scopes, consent: !!grant, permissions: { payment, refund, platform_fee: fee } };
+  return { ready, scopes, consent: !!grant, permissions: { payment, refund, platform_fee: fee },
+    validation: { payments_receivable: status?.payments_receivable === true, primary_email_confirmed: status?.primary_email_confirmed === true },
+    attention_messages: sellerAttentionMessages(status) };
 }
 export function purchaseUnit(order: any, title: string) {
   if (!validMerchant(order.paypal_seller_merchant_id) || !validMerchant(order.paypal_platform_merchant_id) || order.paypal_seller_merchant_id === order.paypal_platform_merchant_id) {
     throw new PaymentError(409, "SELLER_NOT_READY", "A separate, verified seller PayPal account is required.");
   }
+  const itemName = title.slice(0, 127) || "StarRise order";
   return {
-    reference_id: order.id, custom_id: order.id, description: title.slice(0, 127),
-    amount: { currency_code: "USD", value: usd(order.amount_cents) },
+    reference_id: order.id, custom_id: order.id, description: itemName,
+    // Orders v2 item detail required by PayPal engineering feedback:
+    // every item carries name + unit_amount, plus quantity and category.
+    items: [{
+      name: itemName,
+      unit_amount: { currency_code: "USD", value: usd(order.amount_cents) },
+      quantity: "1",
+      category: order.item_category === "PHYSICAL_GOODS" ? "PHYSICAL_GOODS" : "DIGITAL_GOODS",
+    }],
+    amount: { currency_code: "USD", value: usd(order.amount_cents),
+      breakdown: { item_total: { currency_code: "USD", value: usd(order.amount_cents) } } },
     payee: { merchant_id: order.paypal_seller_merchant_id },
     payment_instruction: { disbursement_mode: "INSTANT", platform_fees: [{
       amount: { currency_code: "USD", value: usd(order.platform_fee_cents) },
@@ -133,7 +159,7 @@ export function createRuntime(env: (name: string) => string | undefined, request
     const row = rows?.[0] || {};
     return { ...row,
       partner_merchant_id: row.partner_merchant_id || env("PAYPAL_LIVE_PARTNER_MERCHANT_ID") || env("PAYPAL_PARTNER_MERCHANT_ID") || env("PAYPAL_MERCHANT_ID") || "",
-      partner_attribution_id: row.partner_attribution_id || env("PAYPAL_PARTNER_ATTRIBUTION_ID") || "",
+      partner_attribution_id: row.partner_attribution_id || env("PAYPAL_PARTNER_ATTRIBUTION_ID") || PAYPAL_BN_CODE,
     };
   }
   const clientId = () => required("PAYPAL_LIVE_CLIENT_ID");
@@ -159,7 +185,9 @@ export function createRuntime(env: (name: string) => string | undefined, request
     const t = await token();
     const cfg = await settings();
     const headers: Record<string, string> = { Authorization: `Bearer ${t.value}`, "Content-Type": "application/json", Prefer: "return=representation" };
-    if (cfg.partner_attribution_id) headers["PayPal-Partner-Attribution-Id"] = cfg.partner_attribution_id;
+    // BN code (PayPal-Partner-Attribution-ID) is required on Orders v2 and
+    // Partner Referrals calls per PayPal engineering feedback.
+    headers["PayPal-Partner-Attribution-ID"] = cfg.partner_attribution_id || PAYPAL_BN_CODE;
     if (seller) headers["PayPal-Auth-Assertion"] = authAssertion(clientId(), seller);
     if (requestId) headers["PayPal-Request-Id"] = requestId;
     const r = await requestFetch(`https://api-m.paypal.com${path}`, { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(25_000) });

@@ -12,6 +12,21 @@ export interface SandboxSellerState {
   permissions: { payment: boolean; refund: boolean; platformFee: boolean };
   accountStatus: "connected" | "limited" | "pending";
   ready: boolean;
+  validation: { payments_receivable: boolean; primary_email_confirmed: boolean };
+  attentionMessages: string[];
+}
+
+// Verbatim seller-facing messages required by PayPal engineering feedback
+// (Dec 8, 2026) when merchant-integrations validation flags are false.
+export const PAYPAL_PAYMENTS_RECEIVABLE_FALSE_MESSAGE = "Attention: You currently cannot receive payments due to restriction on your PayPal account. Please reach out to PayPal Customer Support or connect to https://www.paypal.com for more information.";
+export const PAYPAL_PRIMARY_EMAIL_CONFIRMED_FALSE_MESSAGE = "Attention: Please confirm your email address on https://www.paypal.com/businessprofile/settings in order to receive payments! You currently cannot receive payments.";
+export const PAYPAL_DISCONNECT_DISCLAIMER = "Disconnecting your PayPal account will prevent you from offering PayPal services and products on your website. Do you wish to continue?";
+
+export function sandboxAttentionMessages(remote: any): string[] {
+  const messages: string[] = [];
+  if (remote?.payments_receivable !== true) messages.push(PAYPAL_PAYMENTS_RECEIVABLE_FALSE_MESSAGE);
+  if (remote?.primary_email_confirmed !== true) messages.push(PAYPAL_PRIMARY_EMAIL_CONFIRMED_FALSE_MESSAGE);
+  return messages;
 }
 
 const PAYMENT_SCOPES = [
@@ -52,5 +67,7 @@ export function sandboxSellerState(remote: any, clientId: string): SandboxSeller
     permissions: { payment, refund, platformFee },
     accountStatus: ready ? "connected" : (merchantId ? "limited" : "pending"),
     ready,
+    validation: { payments_receivable: paymentsReceivable, primary_email_confirmed: primaryEmailConfirmed },
+    attentionMessages: sandboxAttentionMessages(remote),
   };
 }

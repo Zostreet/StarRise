@@ -1,4 +1,4 @@
-import { PaymentError, SITE_URL, ORIGINS, PUBLISHABLE_KEY, createRuntime, type Runtime, feeFor, usd, cents, validUuid, validPayPalId, payPalUrl, sellerReadiness, purchaseUnit, verifyOrder, verifyCapture, refundBody } from "./paypal-platform.ts";
+import { PaymentError, SITE_URL, ORIGINS, PUBLISHABLE_KEY, createRuntime, type Runtime, feeFor, usd, cents, validUuid, validPayPalId, payPalUrl, sellerReadiness, sellerAttentionMessages, PAYPAL_DISCONNECT_DISCLAIMER, purchaseUnit, verifyOrder, verifyCapture, refundBody } from "./paypal-platform.ts";
 
 type Kind = "service" | "marketplace";
 const tableFor = (kind: Kind) => kind === "service" ? "service_orders" : "marketplace_orders";
@@ -12,7 +12,13 @@ export async function refreshSeller(rt: Runtime, userId: string) {
   const cfg = await rt.settings();
   let remote;
   try {
-    remote = await rt.paypal(`/v1/customer/partners/${encodeURIComponent(cfg.partner_merchant_id)}/merchant-integrations?tracking_id=${encodeURIComponent(account.tracking_id)}`);
+    // Account-status validation per PayPal engineering feedback:
+    // /v1/customer/partners/{partner_id}/merchant-integrations/{merchant_id}
+    // once the merchant ID is known; tracking_id lookup until then.
+    const integrationsPath = account.paypal_merchant_id
+      ? `/v1/customer/partners/${encodeURIComponent(cfg.partner_merchant_id)}/merchant-integrations/${encodeURIComponent(account.paypal_merchant_id)}`
+      : `/v1/customer/partners/${encodeURIComponent(cfg.partner_merchant_id)}/merchant-integrations?tracking_id=${encodeURIComponent(account.tracking_id)}`;
+    remote = await rt.paypal(integrationsPath);
   } catch (e) {
     if (!(e instanceof PaymentError && e.status === 404)) throw e;
     remote = {};
@@ -28,7 +34,26 @@ export async function refreshSeller(rt: Runtime, userId: string) {
     last_verified_at: now(), updated_at: now(),
   };
   await rt.db(`paypal_connected_accounts?user_id=eq.${encodeURIComponent(userId)}&environment=eq.live`, "PATCH", updated);
-  return { ...updated, ready: state.ready, permissions: state.permissions };
+  return { ...updated, ready: state.ready, permissions: state.permissions,
+    validation: state.validation, attention_messages: state.attention_messages };
+}
+
+// Seller-initiated disconnect. The UI must show PAYPAL_DISCONNECT_DISCLAIMER
+// verbatim and require explicit confirmation before calling this action
+// (confirm_disconnect: true). Marks the local connection disconnected so the
+// seller can no longer offer PayPal checkout on StarRise; PayPal-side consent
+// revocation also arrives via the MERCHANT.PARTNER-CONSENT.REVOKED webhook.
+export async function disconnectSeller(rt: Runtime, user: any, body: any) {
+  if (body?.confirm_disconnect !== true) {
+    throw new PaymentError(400, "DISCONNECT_CONFIRMATION_REQUIRED", PAYPAL_DISCONNECT_DISCLAIMER);
+  }
+  const rows = await rt.db(`paypal_connected_accounts?user_id=eq.${encodeURIComponent(user.id)}&environment=eq.live&select=*&limit=1`);
+  if (!rows?.[0]) return { ok: true, disconnected: false, message: "No PayPal seller account is connected." };
+  await rt.db(`paypal_connected_accounts?user_id=eq.${encodeURIComponent(user.id)}&environment=eq.live`, "PATCH", {
+    account_status: "disconnected", consent_granted: false, capabilities_verified: false,
+    payments_receivable: false, updated_at: now(),
+  });
+  return { ok: true, disconnected: true, message: "Your PayPal account has been disconnected from StarRise. You can reconnect at any time." };
 }
 
 export async function startSeller(rt: Runtime, user: any, body: any) {
@@ -48,7 +73,7 @@ export async function startSeller(rt: Runtime, user: any, body: any) {
     tracking_id: trackingId,
     operations: [{ operation: "API_INTEGRATION", api_integration_preference: { rest_api_integration: {
       integration_method: "PAYPAL", integration_type: "THIRD_PARTY",
-      third_party_details: { features: ["PAYMENT", "REFUND", "PARTNER_FEE"] },
+      third_party_details: { features: ["PAYMENT", "REFUND", "PARTNER_FEE", "ACCESS_MERCHANT_INFORMATION"] },
     } } }],
     products: ["EXPRESS_CHECKOUT"], legal_consents: [{ type: "SHARE_DATA_CONSENT", granted: true }],
     partner_config_override: { return_url: `${SITE_URL}/paypal-seller-setup.html?paypal=return`, return_url_description: "Return to StarRise seller setup" },
@@ -277,6 +302,7 @@ export function handler(action: string, rt: Runtime = runtime) {
       const user = await rt.user(req);
       const body = await req.json().catch(() => ({}));
       if (action === "seller-start") return reply(await startSeller(rt, user, body));
+      if (action === "seller-disconnect") return reply(await disconnectSeller(rt, user, body));
       if (action === "seller-status") {
         const platform = await rt.platformStatus();
         const seller = platform.onboarding_available ? await refreshSeller(rt, user.id) : { ready: false, account_status: "not_connected" };
