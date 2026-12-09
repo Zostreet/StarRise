@@ -64,11 +64,26 @@
     const panel = document.getElementById('paypal-seller-panel');
     if (!panel) return;
     const status = panel.querySelector('[data-seller-status]');
+    const attention = panel.querySelector('[data-seller-attention]');
     const setup = panel.querySelector('[data-seller-setup]');
     const consent = panel.querySelector('[data-seller-consent]');
     const refresh = panel.querySelector('[data-seller-refresh]');
+    const disconnect = panel.querySelector('[data-seller-disconnect]');
+    // Verbatim disconnect disclaimer required by PayPal engineering feedback.
+    const DISCONNECT_DISCLAIMER = 'Disconnecting your PayPal account will prevent you from offering PayPal services and products on your website. Do you wish to continue?';
     let available = false;
     function updateButton() { setup.disabled = !available || !consent.checked; }
+    function renderAttention(messages) {
+      if (!attention) return;
+      attention.replaceChildren();
+      const list = Array.isArray(messages) ? messages.filter(m => typeof m === 'string' && m) : [];
+      attention.hidden = list.length === 0;
+      list.forEach(message => {
+        const item = document.createElement('p');
+        item.textContent = message;
+        attention.appendChild(item);
+      });
+    }
     async function load() {
       available = false;
       updateButton();
@@ -78,6 +93,8 @@
         await signedIn();
         const result = await invoke('paypal-seller-status');
         notice(result.platform);
+        renderAttention(result.seller?.attention_messages);
+        if (disconnect) disconnect.hidden = !(result.seller?.ready || result.seller?.account_suffix || result.seller?.account_status === 'limited' || result.seller?.account_status === 'connected');
         if (!result.platform?.onboarding_available) {
           status.textContent = 'Seller connections are waiting for PayPal marketplace activation. You do not need to enter bank or payment details here.';
         } else if (result.seller?.ready) {
@@ -91,6 +108,19 @@
     }
     consent.addEventListener('change', updateButton);
     refresh.addEventListener('click', load);
+    if (disconnect) disconnect.addEventListener('click', async () => {
+      if (!window.confirm(DISCONNECT_DISCLAIMER)) return;
+      disconnect.disabled = true;
+      try {
+        await signedIn();
+        const result = await invoke('paypal-seller-disconnect', { confirm_disconnect: true });
+        status.textContent = result.message || 'Your PayPal account has been disconnected from StarRise.';
+        renderAttention([]);
+        disconnect.hidden = true;
+        await load();
+      } catch (error) { status.textContent = error.message; }
+      finally { disconnect.disabled = false; }
+    });
     setup.addEventListener('click', async () => {
       if (!available || !consent.checked) return;
       setup.disabled = true;
