@@ -30,6 +30,11 @@ small{color:#c4bad5}
 .view{display:none}
 .view.active{display:block}
 #status{padding:10px;background:#302344;border-radius:8px;min-height:40px}
+.connect-drop{border:2px dashed #655879;border-radius:10px;padding:22px;text-align:center;color:#d4c8e3;margin:10px 0}
+.connect-drop.dragging{border-color:#f4d57b;background:#2a2144;color:#fff}
+.connect-list{list-style:none;padding:0;margin:8px 0}
+.connect-list li{background:#29243e;border:1px solid #4b3c66;border-radius:8px;padding:9px 12px;margin:5px 0}
+.connect-live{color:#f4d57b;font-weight:bold}
 .padgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pad{min-height:66px;background:#41325d}
 .pad.selected{outline:2px solid #f4d57b}
@@ -253,6 +258,7 @@ button.secondary{background:#4a4368}
 <button data-tab="record">Recording</button>
 <button data-tab="mixer">Mixer & FX</button>
 <button data-tab="export">Export</button>
+<button data-tab="connect">Connect</button>
 <button id="srPitchNav" type="button" data-tab="pitch">Pitch Correction</button>
 </nav>
 
@@ -572,8 +578,9 @@ button.secondary{background:#4a4368}
 <button id="exportMix">Export Full Song WAV</button>
 <button id="exportStems">Export Individual Tracks</button>
 <button id="exportBeat">Export Drum Pattern WAV</button>
+<button id="exportMidi">Export MIDI (Melody + Drums)</button>
 </div>
-<p class="note">Exports are uncompressed 16-bit WAV. Your audio is processed locally in this browser.</p>
+<p class="note">Exports are uncompressed 16-bit WAV. Your audio is processed locally in this browser. MIDI export sends your melody steps and drum pattern to any DAW (FL Studio, Logic, Ableton, BandLab).</p>
 </div>
 
 <div class="panel">
@@ -583,6 +590,60 @@ button.secondary{background:#4a4368}
 <input id="importProject" type="file" accept=".json,application/json">
 </label>
 <p class="note">Full project backups include recordings, imported tracks, sample-pad audio, and mix settings. Share the backup file to let another creator open and continue your project.</p>
+</div>
+</section>
+
+<section id="connect" class="view">
+<div class="panel">
+<h2>Connect Your Gear &amp; Apps</h2>
+<p class="note">StarRise is an open studio: bring the tools you already own. Play a MIDI keyboard or pads, pick your interface and mic, drop in audio or MIDI from any DAW, and export stems and MIDI back out. Everything runs locally in this browser.</p>
+</div>
+
+<div class="panel">
+<h2>MIDI Controllers</h2>
+<p class="note" id="midiSupportNote">Connect a USB or Bluetooth MIDI keyboard, pads, or controller, then enable MIDI. Keys play the selected instrument with velocity; drum-channel (channel 10) notes trigger the pads.</p>
+<div class="toolbar">
+<button id="enableMidi">Enable MIDI</button>
+<label><span>Write played notes into melody steps</span><input id="midiWriteSteps" type="checkbox"></label>
+</div>
+<ul class="connect-list" id="midiInputList"></ul>
+<p class="note" id="midiStatus" role="status">MIDI is off. On-screen keys and pads keep working either way.</p>
+</div>
+
+<div class="panel">
+<h2>Audio Devices</h2>
+<p class="note">Pick the microphone or interface StarRise records from, and where playback goes. Device names appear after the browser allows microphone access once.</p>
+<div class="controls">
+<label>Recording input
+<select id="audioInputSelect"><option value="">System default</option></select>
+</label>
+<label>Playback output
+<select id="audioOutputSelect"><option value="">System default</option></select>
+</label>
+<button id="refreshDevices" class="secondary" type="button">Refresh Devices</button>
+</div>
+<p class="note" id="deviceStatus" role="status">Using your system default input and output.</p>
+</div>
+
+<div class="panel">
+<h2>Import From Other Apps</h2>
+<div class="connect-drop" id="connectDrop" tabindex="0">
+Drop WAV, MP3, or MIDI files here — or use the picker below.
+</div>
+<label>Import Audio or MIDI
+<input id="connectImport" type="file" accept="audio/*,.mid,.midi,audio/midi" multiple>
+</label>
+<p class="note">Audio becomes a new track. A MIDI file fills the melody steps (first bar) and also renders to its own track with the selected instrument, so longer parts survive intact.</p>
+</div>
+
+<div class="panel">
+<h2>Export To Other Apps</h2>
+<div class="toolbar">
+<button id="connectExportMidi">Export MIDI (Melody + Drums)</button>
+<button id="connectExportStems" class="secondary">Export Track Stems (WAV)</button>
+<button id="connectExportMix" class="secondary">Export Full Song WAV</button>
+</div>
+<p class="note">Stems are one WAV per track with its mix settings applied — drop them into FL Studio, Logic, Ableton, or BandLab and keep working. MIDI carries your melody steps (channel 1) and drum pattern (channel 10) at the project tempo.</p>
 </div>
 </section>
 
@@ -598,6 +659,7 @@ third-party VST hosting or real-time cloud collaboration.
 </section>
 </main>
 
+<script src="css/studio-connect.js"></script>
 <script>
 "use strict";
 
@@ -626,6 +688,9 @@ let currentKit="Classic";
 let swingPct=0;
 const masterSettings={level:1,limiter:true,style:"clean"};
 const instrumentState={preset:"Piano keys",octave:4,steps:Array.from({length:16},()=>null)};
+// STARRISE_CONNECT state: session-only device choices (never saved in a
+// project, since device IDs differ per machine/browser).
+const connectState={inputDeviceId:"",outputDeviceId:"",midiAccess:null,liveVoices:new Map(),writeCursor:0};
 let masterPeakHold=0;
 let masterClip=false;
 let meterRaf=null;
@@ -3346,7 +3411,7 @@ session.bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
 session.ac=await ready();
 if(!activeRecording(session))return;
 if(!micSupport().available){micUnavailable=true;updateMicNote();throw Error("Microphone recording is not supported in this browser.");}
-const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,...(connectState.inputDeviceId?{deviceId:{exact:connectState.inputDeviceId}}:{})}});
 if(!activeRecording(session)){stream.getTracks().forEach(track=>track.stop());return;}
 session.stream=stream;
 await prepareRecorder(session);
@@ -3493,6 +3558,246 @@ return ($("projectName").value.trim()||"starrise-song")
 .replace(/[^a-z0-9-_]+/gi,"-")
 .slice(0,70);
 }
+
+// STARRISE_CONNECT: open-studio connections — Web MIDI controllers,
+// audio device picker, and WAV/MIDI import/export bridges. Pure parsing
+// and file-format work lives in css/studio-connect.js (unit-tested);
+// everything here is additive and degrades to a plain message where an
+// API is missing. On-screen playing never depends on any of it.
+const ConnectLib=typeof StarRiseStudioConnect!=="undefined"?StarRiseStudioConnect:null;
+function midiSupport(){
+if(typeof navigator==="undefined"||typeof navigator.requestMIDIAccess!=="function")return{available:false,reason:"Web MIDI is not available in this browser (Safari and Firefox do not support it yet). Try Chrome or Edge to play a MIDI controller — on-screen keys and pads keep working here."};
+return{available:true,reason:""};
+}
+function connectStatus(message){const el=$("midiStatus");if(el)el.textContent=message;}
+function deviceStatus(message){const el=$("deviceStatus");if(el)el.textContent=message;}
+
+// Live MIDI voice: preset partials through a lowpass, held at sustain
+// until note-off, then released. One voice per held note.
+function startLiveVoice(ac,note,velocity){
+stopLiveVoice(note,true);
+const table=INSTRUMENT_PRESETS[instrumentState.preset]||INSTRUMENT_PRESETS["Piano keys"];
+const hz=noteFrequency(note);
+const vel=Math.max(0,Math.min(1,velocity||1));
+const level=vel*.24;
+const destination=beatDestination(ac);
+const envelope=ac.createGain();
+const filter=ac.createBiquadFilter();
+filter.type="lowpass";filter.Q.value=.6;
+filter.frequency.value=Math.min(18000,table.filter*(.55+.65*vel*(table.bright??.6)));
+envelope.connect(filter);filter.connect(destination);
+const now=ac.currentTime;
+envelope.gain.setValueAtTime(0,now);
+envelope.gain.linearRampToValueAtTime(level,now+Math.max(.005,table.attack));
+envelope.gain.exponentialRampToValueAtTime(Math.max(.0001,level*table.sustain),now+Math.max(.05,table.attack*2));
+const oscs=[];
+for(const [type,multiple,amount,detune=0] of (table.partials||[]).filter(p=>p[2]>.0001)){
+const oscillator=ac.createOscillator();
+const voiceGain=ac.createGain();
+oscillator.type=type;oscillator.frequency.value=hz*multiple;oscillator.detune.value=detune;
+voiceGain.gain.value=amount;
+oscillator.connect(voiceGain);voiceGain.connect(envelope);
+oscillator.start(now);oscs.push(oscillator);
+}
+connectState.liveVoices.set(note,{envelope,oscs,release:table.release});
+const roomTap=beatRoomTap(ac,.4);
+if(roomTap)filter.connect(roomTap);
+}
+function stopLiveVoice(note,immediate=false){
+const voice=connectState.liveVoices.get(note);
+if(!voice)return;
+connectState.liveVoices.delete(note);
+const ac=audioContext;if(!ac)return;
+const now=ac.currentTime;
+const release=immediate?.01:Math.max(.03,voice.release||.15);
+try{
+voice.envelope.gain.cancelScheduledValues(now);
+voice.envelope.gain.setTargetAtTime(.0001,now,release/3);
+voice.oscs.forEach(o=>{try{o.stop(now+release+.05);}catch(e){}});
+}catch(e){}
+}
+function highlightKey(note,on){
+const key=document.querySelector('#instrumentKeyboard [data-note="'+note+'"]');
+if(key)key.classList.toggle("active",on);
+}
+async function onMidiMessage(event){
+if(!ConnectLib)return;
+const msg=ConnectLib.parseMidiMessage(event.data);
+if(msg.type!=="noteon"&&msg.type!=="noteoff")return;
+try{
+const ac=await ready();
+if(msg.channel===9){
+if(msg.type!=="noteon")return;
+const padIndex=ConnectLib.padForMidiNote(msg.note);
+if(padIndex>=0)playPadAt(padIndex,ac,ac.currentTime,beatDestination(ac),msg.velocity/127);
+return;
+}
+if(msg.type==="noteon"){
+startLiveVoice(ac,msg.note,msg.velocity/127);
+highlightKey(msg.note,true);
+connectStatus("Playing "+ConnectLib.noteName(msg.note)+" (velocity "+msg.velocity+").");
+const write=$("midiWriteSteps");
+if(write&&write.checked){
+instrumentState.steps[connectState.writeCursor]={note:msg.note,velocity:msg.velocity/127};
+connectState.writeCursor=(connectState.writeCursor+1)%16;
+renderInstrumentSequencer();
+}
+}else{
+stopLiveVoice(msg.note);
+highlightKey(msg.note,false);
+}
+}catch(e){connectStatus(e.message);}
+}
+function renderMidiInputs(){
+const list=$("midiInputList");
+if(!list)return;
+list.replaceChildren();
+const inputs=connectState.midiAccess?Array.from(connectState.midiAccess.inputs.values()):[];
+if(!inputs.length){
+const li=document.createElement("li");
+li.textContent="No MIDI devices found yet. Plug in a controller — it will appear here.";
+list.append(li);return;
+}
+for(const input of inputs){
+input.onmidimessage=onMidiMessage;
+const li=document.createElement("li");
+li.innerHTML="";
+const name=document.createElement("strong");name.textContent=input.name||"MIDI device";
+const state=document.createElement("span");state.className="connect-live";state.textContent=" — connected";
+li.append(name,state);
+list.append(li);
+}
+}
+async function enableMidi(){
+const support=midiSupport();
+if(!support.available){connectStatus(support.reason);const note=$("midiSupportNote");if(note)note.textContent=support.reason;return;}
+if(!ConnectLib){connectStatus("MIDI helper failed to load. Reload the studio and try again.");return;}
+try{
+connectState.midiAccess=await navigator.requestMIDIAccess({sysex:false});
+connectState.midiAccess.onstatechange=()=>renderMidiInputs();
+renderMidiInputs();
+const count=connectState.midiAccess.inputs.size;
+connectStatus(count?count+" MIDI device"+(count>1?"s":"")+" ready — play your controller.":"MIDI is on. Plug in a controller and it will appear here.");
+status("MIDI enabled.");
+}catch(e){
+connectStatus("MIDI access was not granted. Allow MIDI access in your browser prompt, or keep playing on screen.");
+}
+}
+
+// ---- Audio device picker ----
+async function refreshDevices(){
+if(typeof navigator==="undefined"||!navigator.mediaDevices||typeof navigator.mediaDevices.enumerateDevices!=="function"){
+deviceStatus("Device selection is not available in this browser. Your system default mic and output are used.");
+return;
+}
+try{
+const devices=await navigator.mediaDevices.enumerateDevices();
+const shaped=ConnectLib?ConnectLib.shapeDevices(devices):{inputs:[],outputs:[]};
+const fill=(selectId,list,current)=>{
+const select=$(selectId);if(!select)return;
+select.replaceChildren();
+const def=document.createElement("option");def.value="";def.textContent="System default";select.append(def);
+for(const d of list){const o=document.createElement("option");o.value=d.deviceId;o.textContent=d.label;select.append(o);}
+select.value=list.some(d=>d.deviceId===current)?current:"";
+};
+fill("audioInputSelect",shaped.inputs,connectState.inputDeviceId);
+fill("audioOutputSelect",shaped.outputs,connectState.outputDeviceId);
+const named=devices.some(d=>d.label);
+deviceStatus(named?shaped.inputs.length+" input(s), "+shaped.outputs.length+" output(s) found.":"Devices found. Allow microphone access once (tap Record, then Stop) to see device names.");
+}catch(e){deviceStatus("Could not list devices: "+e.message);}
+}
+async function applyOutputDevice(deviceId){
+connectState.outputDeviceId=deviceId;
+if(!deviceId){deviceStatus("Playback output: system default.");return;}
+try{
+const ac=getContext();
+if(typeof ac.setSinkId!=="function"){deviceStatus("This browser cannot switch the playback output (Chrome/Edge can). Playback stays on the system default.");connectState.outputDeviceId="";const s=$("audioOutputSelect");if(s)s.value="";return;}
+await ac.setSinkId(deviceId);
+deviceStatus("Playback output switched.");
+}catch(e){deviceStatus("Could not switch output: "+e.message);}
+}
+
+// ---- Import bridges ----
+async function importMidiFile(file,bytes){
+if(!ConnectLib)throw Error("MIDI helper failed to load. Reload the studio and try again.");
+const parsed=ConnectLib.parseMidiFile(new Uint8Array(bytes));
+if(!parsed.notes.length)throw Error("That MIDI file contains no notes.");
+if(parsed.durationSec>600)throw Error("That MIDI file is longer than 10 minutes. Split it in your DAW and import it in parts.");
+const bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
+const {steps,placed,beyond}=ConnectLib.quantizeToSteps(parsed.notes,bpm);
+if(placed){instrumentState.steps=steps;connectState.writeCursor=0;renderInstrumentSequencer();}
+// Render the full performance to its own track with the current preset.
+const sampleRate=44100;
+const offline=createOfflineContext(2,Math.ceil((parsed.durationSec+1.5)*sampleRate),sampleRate);
+const destination=offline.destination;
+for(const n of parsed.notes){
+const hold=Math.max(.05,n.endSec-n.startSec);
+if(n.channel===9){
+const padIndex=ConnectLib.padForMidiNote(n.note);
+if(padIndex>=0)synthDrum(offline,padIndex,n.startSec,destination,n.velocity/127,currentKit);
+}else{
+synthNote(offline,instrumentState.preset,n.note,n.startSec,hold,n.velocity/127,destination);
+}
+}
+const buffer=await offline.startRendering();
+const track=makeTrack(uniqueTrackName(file.name.replace(/\.midi?$/i,"")+" (MIDI)"),buffer,"audio");
+return{track,placed,beyond,total:parsed.notes.length};
+}
+async function handleConnectFiles(files){
+if(!files||!files.length)return;
+if(!canEditTrack())return;
+try{
+const ac=await ready();
+let imported=0;const notes=[];
+for(const file of files){
+const bytes=await file.arrayBuffer();
+if(/\.midi?$/i.test(file.name)||file.type==="audio/midi"||file.type==="audio/x-midi"){
+const result=await importMidiFile(file,bytes);
+notes.push(file.name+": "+result.total+" notes rendered to “"+result.track.name+"”"+(result.placed?", "+result.placed+" written into the melody steps":"")+(result.beyond?" ("+result.beyond+" past bar 1 live on the rendered track)":""));
+}else{
+const buffer=await decodeAudioBytes(ac,bytes);
+makeTrack(file.name,buffer,"audio");
+notes.push(file.name+" imported as a track.");
+}
+imported++;
+}
+status(imported?notes.join(" "):"Nothing imported.");
+}catch(e){status("Import failed: "+e.message);}
+}
+
+// ---- Export bridges ----
+function exportMidiFile(){
+if(!ConnectLib){status("MIDI helper failed to load. Reload the studio and try again.");return;}
+const bpm=Math.max(40,Math.min(240,Number($("bpm").value)||100));
+const bytes=ConnectLib.encodeMidi({bpm,steps:instrumentState.steps,pads});
+download(new Blob([bytes],{type:"audio/midi"}),safeName()+".mid");
+status("MIDI exported at "+bpm+" BPM — melody on channel 1, drums on channel 10. Open it in any DAW.");
+}
+
+(function wireConnect(){
+const enable=$("enableMidi");if(enable)enable.onclick=enableMidi;
+if(!midiSupport().available){const note=$("midiSupportNote");if(note)note.textContent=midiSupport().reason;connectStatus(midiSupport().reason);}
+const refresh=$("refreshDevices");if(refresh)refresh.onclick=refreshDevices;
+const inputSelect=$("audioInputSelect");
+if(inputSelect)inputSelect.onchange=event=>{connectState.inputDeviceId=event.target.value;deviceStatus(connectState.inputDeviceId?"Recording input selected. It applies to the next take.":"Recording input: system default.");};
+const outputSelect=$("audioOutputSelect");
+if(outputSelect)outputSelect.onchange=event=>applyOutputDevice(event.target.value);
+if(typeof navigator!=="undefined"&&navigator.mediaDevices&&typeof navigator.mediaDevices.addEventListener==="function")navigator.mediaDevices.addEventListener("devicechange",refreshDevices);
+refreshDevices();
+const picker=$("connectImport");
+if(picker)picker.onchange=event=>{handleConnectFiles(Array.from(event.target.files));event.target.value="";};
+const drop=$("connectDrop");
+if(drop){
+["dragenter","dragover"].forEach(name=>drop.addEventListener(name,event=>{event.preventDefault();drop.classList.add("dragging");}));
+["dragleave","drop"].forEach(name=>drop.addEventListener(name,event=>{event.preventDefault();drop.classList.remove("dragging");}));
+drop.addEventListener("drop",event=>handleConnectFiles(Array.from(event.dataTransfer?.files||[])));
+drop.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();picker?.click();}});
+}
+const exportMidiBtn=$("connectExportMidi");if(exportMidiBtn)exportMidiBtn.onclick=exportMidiFile;
+const exportMidiMain=$("exportMidi");if(exportMidiMain)exportMidiMain.onclick=exportMidiFile;
+const stems=$("connectExportStems");if(stems)stems.onclick=()=>$("exportStems")?.click();
+const mix=$("connectExportMix");if(mix)mix.onclick=()=>$("exportMix")?.click();
+})();
 
 $("exportMix").onclick=async()=>{
 try{
