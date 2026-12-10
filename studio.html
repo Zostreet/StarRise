@@ -259,6 +259,7 @@ button.secondary{background:#4a4368}
 <button data-tab="mixer">Mixer & FX</button>
 <button data-tab="export">Export</button>
 <button data-tab="connect">Connect</button>
+<button data-tab="plugins">Plugins</button>
 <button id="srPitchNav" type="button" data-tab="pitch">Pitch Correction</button>
 </nav>
 
@@ -647,6 +648,71 @@ Drop WAV, MP3, or MIDI files here — or use the picker below.
 </div>
 </section>
 
+<section id="plugins" class="view">
+<div class="panel">
+<h2>Plugins &amp; Effects Rack</h2>
+<p class="note">Build a chain of effects on any track — or on the master bus — reorder them, bypass any slot, and save the chain as a preset to share. Rack settings play back live and are baked into WAV and stem exports. The Experimental Pitch slot is a creative granular shift, not professional real-time pitch correction. Native VST/AU plugins cannot run in a web browser; third-party plugins here use the WAM (Web Audio Modules) web standard instead.</p>
+</div>
+
+<div class="panel">
+<h2>Effects Rack</h2>
+<div class="controls">
+<label>Rack target
+<select id="rackTargetKind">
+<option value="track">Track</option>
+<option value="master">Master bus</option>
+</select>
+</label>
+<label id="rackTrackLabel">Track
+<select id="rackTrackSelect"></select>
+</label>
+</div>
+<div class="toolbar" id="rackAddBar">
+<button type="button" data-rack-add="eq">Add EQ</button>
+<button type="button" data-rack-add="compressor">Add Compressor</button>
+<button type="button" data-rack-add="saturation">Add Saturation</button>
+<button type="button" data-rack-add="pitch">Add Experimental Pitch</button>
+<button type="button" data-rack-add="reverb">Add Reverb</button>
+<button type="button" data-rack-add="delay">Add Delay</button>
+<button type="button" data-rack-add="chorus">Add Chorus</button>
+</div>
+<div id="rackSlots"></div>
+<p class="note" id="rackStatus" role="status">Pick a track, then add effects. The rack sits after the Mixer &amp; FX channel strip, so both shape your sound.</p>
+</div>
+
+<div class="panel">
+<h2>Preset Packs</h2>
+<p class="note">Starter chains apply to the rack target above. Save your own chains, download them as preset files, and share them — presets also ride along inside full project backups.</p>
+<div id="starterPresets"></div>
+<div class="controls">
+<label>Preset name
+<input id="presetName" type="text" placeholder="My vocal chain">
+</label>
+<button id="savePreset" type="button">Save Current Chain</button>
+<button id="exportPreset" class="secondary" type="button">Download Preset File</button>
+<label>Import Preset
+<input id="importPreset" type="file" accept=".json,application/json">
+</label>
+</div>
+<div id="myPresets"></div>
+<p class="note" id="presetStatus" role="status">No saved presets on this device yet.</p>
+</div>
+
+<div class="panel">
+<h2>WAM Third-Party Plugins</h2>
+<p class="note">Load a WAM 2.0 plugin by its module URL and insert it into the rack. WAM plugins run on live playback; offline WAV/stem exports render the built-in effects and skip WAM slots, so bounce with that in mind. Only load plugins from developers you trust — a plugin runs code in your browser.</p>
+<div class="controls">
+<label>Plugin module URL
+<input id="wamUrl" type="text" placeholder="https://example.com/my-plugin/index.js">
+</label>
+<button id="loadWam" type="button">Load Plugin</button>
+<button id="loadWamExample" class="secondary" type="button">Load Example Plugin</button>
+</div>
+<div id="wamPlugins"></div>
+<p class="note" id="wamStatus" role="status">No WAM plugins loaded yet. The example plugin is a simple gain trim with its own controls.</p>
+</div>
+</section>
+
 <section class="panel">
 <h2>Session Information</h2>
 <p class="note">
@@ -654,12 +720,13 @@ Choose Save Project to keep this session, including its audio, on this device.
 Choose Load Project to reopen that saved session. Browser storage can be cleared or become full;
 download a full project backup to keep a separate copy or move to another device.
 This version includes vocal tone presets, experimental vocal tuning and Pitch Lab correction, but not professional-grade real-time automatic pitch correction,
-third-party VST hosting or real-time cloud collaboration.
+native VST/AU plugin hosting (web plugins use the WAM standard instead), or real-time cloud collaboration.
 </p>
 </section>
 </main>
 
 <script src="css/studio-connect.js"></script>
+<script src="css/studio-rack.js"></script>
 <script>
 "use strict";
 
@@ -686,7 +753,7 @@ let armedTrackId=null;
 // STARRISE_PRO_UPGRADE: drum kits, instrument presets, master bus, meters.
 let currentKit="Classic";
 let swingPct=0;
-const masterSettings={level:1,limiter:true,style:"clean"};
+const masterSettings={level:1,limiter:true,style:"clean",rack:[]};
 const instrumentState={preset:"Piano keys",octave:4,steps:Array.from({length:16},()=>null)};
 // STARRISE_CONNECT state: session-only device choices (never saved in a
 // project, since device IDs differ per machine/browser).
@@ -858,6 +925,10 @@ if(typeof ac.createGain!=="function"||typeof ac.createDynamicsCompressor!=="func
 let bus=masterBuses.get(ac);
 if(bus)return bus;
 const input=ac.createGain();
+// Master rack insert: input -> rackIn -> [rack chain] -> rackOut -> warmth/EQ.
+const rackIn=ac.createGain(),rackOut=ac.createGain();
+input.connect(rackIn);
+rackIn.connect(rackOut); // empty rack: straight through until refreshMasterRack rebuilds
 const eq=ac.createBiquadFilter();eq.type="highshelf";eq.frequency.value=8000;eq.gain.value=0;
 const comp=ac.createDynamicsCompressor();
 const limiter=ac.createDynamicsCompressor();
@@ -866,9 +937,9 @@ if(typeof ac.createWaveShaper==="function"){
 const warm=ac.createWaveShaper();
 warm.curve=warmSaturationCurve();
 if(typeof warm.oversample!=="undefined")warm.oversample="4x";
-input.connect(warm);warm.connect(eq);
+rackOut.connect(warm);warm.connect(eq);
 }else{
-input.connect(eq);
+rackOut.connect(eq);
 }
 eq.connect(comp);comp.connect(limiter);limiter.connect(out);out.connect(ac.destination);
 let analyser=null;
@@ -876,14 +947,30 @@ if(typeof ac.createAnalyser==="function"){
 analyser=ac.createAnalyser();analyser.fftSize=2048;
 out.connect(analyser);
 }
-bus={input,output:out,eq,comp,limiter,analyser};
+bus={input,output:out,eq,comp,limiter,analyser,rackIn,rackOut,rackSig:null};
 masterBuses.set(ac,bus);
 return bus;
+}
+
+// Rebuild the master rack insert when its chain changed. WAM slots only
+// join on the live context; offline renders skip them (documented in UI).
+function refreshMasterRack(ac,bus){
+const RackLib=typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack:null;
+const sig=RackLib?RackLib.chainSignature(masterSettings.rack):"";
+if(bus.rackSig===sig)return;
+bus.rackSig=sig;
+try{bus.rackIn.disconnect();}catch(e){/* not connected yet */}
+if(RackLib&&masterSettings.rack?.length){
+const built=RackLib.buildChain(ac,masterSettings.rack,rackBuildHelpers(ac));
+if(built){bus.rackIn.connect(built.input);built.output.connect(bus.rackOut);return;}
+}
+bus.rackIn.connect(bus.rackOut);
 }
 
 function applyMasterSettings(ac){
 const bus=getMasterBus(ac);
 if(!bus)return null;
+refreshMasterRack(ac,bus);
 const t=masterStyleTargets(masterSettings.style);
 bus.input.gain.value=masterSettings.level;
 bus.eq.gain.value=t.eqHigh;
@@ -1132,7 +1219,7 @@ trimStart:0,trimEnd:null,
 volume:1,pan:0,mute:false,solo:false,
 eq:0,eqLow:0,eqMid:0,eqHigh:0,compression:0,reverb:0,delay:0,highpass:80,presence:0,deess:0,
 chorus:0,chorusRate:1.2,chorusDepth:4,saturation:0,width:100,pingpong:false,
-delayTime:.25,delayFb:.25,reverbDecay:1.5,compKnee:6,compMakeup:0
+delayTime:.25,delayFb:.25,reverbDecay:1.5,compKnee:6,compMakeup:0,rack:[]
 };
 tracks.push(track);
 renderTracks();
@@ -1155,7 +1242,7 @@ trimStart:0,trimEnd:null,
 volume:1,pan:0,mute:false,solo:false,
 eq:0,eqLow:0,eqMid:0,eqHigh:0,compression:0,reverb:0,delay:0,highpass:80,presence:0,deess:0,
 chorus:0,chorusRate:1.2,chorusDepth:4,saturation:0,width:100,pingpong:false,
-delayTime:.25,delayFb:.25,reverbDecay:1.5,compKnee:6,compMakeup:0
+delayTime:.25,delayFb:.25,reverbDecay:1.5,compKnee:6,compMakeup:0,rack:[]
 };
 tracks.push(track);
 return track;
@@ -1377,7 +1464,18 @@ if(typeof shaper.oversample!=="undefined")shaper.oversample="4x";
 makeup.connect(shaper);
 afterComp=shaper;
 }
-afterComp.connect(gain);
+// STARRISE_RACK insert: the track's plugin chain sits after the channel
+// strip, before volume/pan, so it shapes playback, mixes, and stems.
+// Chorus/reverb/delay sends below still tap the strip (parallel sends).
+{
+const RackLib=typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack:null;
+let rackBuilt=null;
+if(RackLib&&track.rack?.length){
+try{rackBuilt=RackLib.buildChain(ac,track.rack,rackBuildHelpers(ac));}catch(e){rackBuilt=null;}
+}
+if(rackBuilt){afterComp.connect(rackBuilt.input);rackBuilt.output.connect(gain);}
+else afterComp.connect(gain);
+}
 
 // Chorus send: modulated delay with an LFO (guarded: needs an oscillator).
 if((track.chorus??0)>0&&typeof ac.createOscillator==="function"&&typeof ac.createDelay==="function"){
@@ -3799,6 +3897,356 @@ const stems=$("connectExportStems");if(stems)stems.onclick=()=>$("exportStems")?
 const mix=$("connectExportMix");if(mix)mix.onclick=()=>$("exportMix")?.click();
 })();
 
+// STARRISE_RACK: Phase 2 plugins — chainable effects rack per track and
+// on the master bus, preset packs, and WAM third-party plugin hosting.
+// Pure chain/preset/host logic lives in css/studio-rack.js (unit-tested);
+// everything here is additive UI + graph wiring. Rack chains ride along
+// in project saves/backups via projectSettings/normalizedSettings.
+const RackLib=typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack:null;
+let rackTargetKind="track";
+let rackTrackId=null;
+let wamHost=null;
+function rackBuildHelpers(ac){
+return{makeImpulse,saturationCurve,
+wamNodes:(wamHost&&ac&&ac===audioContext)?wamHost.nodesBySlot():{}};
+}
+function rackStatus(message){const el=$("rackStatus");if(el)el.textContent=message;}
+function presetStatus(message){const el=$("presetStatus");if(el)el.textContent=message;}
+function wamStatus(message){const el=$("wamStatus");if(el)el.textContent=message;}
+function rackTrack(){
+return tracks.find(t=>t.id===rackTrackId)||tracks[0]||null;
+}
+function currentRackChain(){
+if(!RackLib)return[];
+if(rackTargetKind==="master")return RackLib.normalizeChain(masterSettings.rack);
+const track=rackTrack();
+return track?RackLib.normalizeChain(track.rack):[];
+}
+function setRackChain(chain){
+if(!RackLib)return;
+const next=RackLib.normalizeChain(chain);
+if(rackTargetKind==="master"){masterSettings.rack=next;return;}
+const track=rackTrack();
+if(track)track.rack=next;
+}
+function rackTargetName(){
+if(rackTargetKind==="master")return"the master bus";
+const track=rackTrack();
+return track?('"'+track.name+'"'):"a track";
+}
+function renderRackUI(){
+const slotBox=$("rackSlots");
+if(!slotBox)return;
+const trackSelect=$("rackTrackSelect");
+if(trackSelect){
+const keep=rackTrackId;
+trackSelect.innerHTML="";
+tracks.forEach(track=>{
+const option=document.createElement("option");
+option.value=String(track.id);
+option.textContent=track.name;
+trackSelect.appendChild(option);
+});
+const current=rackTrack();
+rackTrackId=current?current.id:null;
+if(current)setSelectValue(trackSelect,String(current.id));
+trackSelect.disabled=rackTargetKind==="master"||!tracks.length;
+}
+setSelectValue($("rackTargetKind"),rackTargetKind);
+slotBox.innerHTML="";
+if(!RackLib){rackStatus("The rack module did not load. Reload the studio to try again.");return;}
+const chain=currentRackChain();
+if(rackTargetKind==="track"&&!tracks.length){
+rackStatus("Add or record a track first — then build its effects chain here.");
+return;
+}
+if(!chain.length){
+const empty=document.createElement("p");
+empty.className="note";
+empty.textContent="No rack effects on "+rackTargetName()+" yet. Add one above, or apply a preset below.";
+slotBox.appendChild(empty);
+return;
+}
+chain.forEach((slot,index)=>{
+const card=document.createElement("div");
+card.className="panel rack-slot";
+const head=document.createElement("div");
+head.className="toolbar";
+const title=document.createElement("strong");
+title.textContent=(index+1)+". "+(slot.type==="wam"?(slot.wam?.name||"WAM Plugin"):(RackLib.EFFECTS[slot.type]?.label||slot.type));
+head.appendChild(title);
+const bypassLabel=document.createElement("label");
+const bypass=document.createElement("input");
+bypass.type="checkbox";bypass.checked=slot.bypass;
+bypass.onchange=()=>{setRackChain(RackLib.setBypass(currentRackChain(),slot.id,bypass.checked));renderRackUI();rackStatus((bypass.checked?"Bypassed ":"Enabled ")+title.textContent+" on "+rackTargetName()+".");};
+bypassLabel.appendChild(bypass);
+bypassLabel.appendChild(document.createTextNode(" Bypass"));
+head.appendChild(bypassLabel);
+const up=document.createElement("button");up.type="button";up.className="secondary";up.textContent="Move Up";
+up.disabled=index===0;
+up.onclick=()=>{setRackChain(RackLib.moveSlot(currentRackChain(),slot.id,-1));renderRackUI();};
+head.appendChild(up);
+const down=document.createElement("button");down.type="button";down.className="secondary";down.textContent="Move Down";
+down.disabled=index===chain.length-1;
+down.onclick=()=>{setRackChain(RackLib.moveSlot(currentRackChain(),slot.id,1));renderRackUI();};
+head.appendChild(down);
+const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Remove";
+remove.onclick=()=>{setRackChain(RackLib.removeSlot(currentRackChain(),slot.id));renderRackUI();rackStatus("Removed "+title.textContent+" from "+rackTargetName()+".");};
+head.appendChild(remove);
+card.appendChild(head);
+if(slot.type==="wam"){
+const note=document.createElement("p");
+note.className="note";
+note.textContent=wamHost&&wamHost.instances.has(slot.id)
+?"Loaded and live on playback. Offline exports skip WAM slots."
+:"Not loaded in this session yet — load it below to hear it. Offline exports skip WAM slots.";
+card.appendChild(note);
+}
+(RackLib.EFFECTS[slot.type]?.params||[]).forEach(spec=>{
+const row=document.createElement("label");
+row.textContent=spec.label+" ";
+const input=document.createElement("input");
+input.type="range";input.min=String(spec.min);input.max=String(spec.max);input.step=String(spec.step);
+input.value=String(slot.params[spec.key]);
+const readout=document.createElement("span");
+readout.textContent=String(slot.params[spec.key]);
+input.oninput=()=>{
+const value=Number(input.value);
+readout.textContent=String(value);
+setRackChain(RackLib.setParam(currentRackChain(),slot.id,spec.key,value));
+};
+row.appendChild(input);row.appendChild(readout);
+card.appendChild(row);
+});
+slotBox.appendChild(card);
+});
+rackStatus(chain.length+" effect"+(chain.length===1?"":"s")+" on "+rackTargetName()+". Changes apply to the next playback and to exports.");
+}
+// ---- presets ----
+const RACK_PRESET_KEY="starrise-rack-presets";
+function loadMyPresets(){
+try{
+const raw=localStorage.getItem(RACK_PRESET_KEY);
+const list=raw?JSON.parse(raw):[];
+return Array.isArray(list)?list.map(p=>{try{return RackLib.parsePreset(p);}catch(e){return null;}}).filter(Boolean):[];
+}catch(e){return[];}
+}
+function storeMyPresets(list){
+try{localStorage.setItem(RACK_PRESET_KEY,JSON.stringify(list));}catch(e){/* storage full/blocked */}
+}
+async function applyPreset(preset){
+if(!RackLib)return;
+rackTargetKind=preset.target==="master"?"master":"track";
+let chain=RackLib.presetToChain(preset);
+setRackChain(chain);
+if(preset.instrument?.preset&&typeof INSTRUMENT_PRESETS!=="undefined"&&INSTRUMENT_PRESETS[preset.instrument.preset]){
+instrumentState.preset=preset.instrument.preset;
+instrumentState.octave=preset.instrument.octave||instrumentState.octave;
+setSelectValue($("instrumentPreset"),instrumentState.preset);
+setSelectValue($("instrumentOctave"),String(instrumentState.octave));
+if(typeof renderInstrumentKeyboard==="function")renderInstrumentKeyboard();
+}
+renderRackUI();
+presetStatus('Applied "'+preset.name+'" to '+rackTargetName()+". Press play to hear it.");
+if(RackLib.chainHasWam(chain)){
+presetStatus('Applied "'+preset.name+'". Loading its WAM plugin for live playback…');
+await ensureWamSlots();
+renderRackUI();
+}
+}
+function renderPresets(){
+const starterBox=$("starterPresets"),myBox=$("myPresets");
+if(!starterBox||!myBox||!RackLib)return;
+starterBox.innerHTML="";
+RackLib.STARTER_PRESETS.forEach(preset=>{
+const row=document.createElement("div");
+row.className="toolbar";
+const label=document.createElement("span");
+label.textContent=preset.name+" ("+(preset.target==="master"?"master":"track")+") — "+preset.description;
+row.appendChild(label);
+const apply=document.createElement("button");apply.type="button";apply.textContent="Apply";
+apply.onclick=()=>applyPreset(preset);
+row.appendChild(apply);
+starterBox.appendChild(row);
+});
+myBox.innerHTML="";
+const mine=loadMyPresets();
+if(!mine.length){presetStatus("No saved presets on this device yet. Build a chain, name it, and save it.");return;}
+mine.forEach((preset,index)=>{
+const row=document.createElement("div");
+row.className="toolbar";
+const label=document.createElement("span");
+label.textContent=preset.name+" ("+preset.target+", "+preset.chain.length+" effects)";
+row.appendChild(label);
+const apply=document.createElement("button");apply.type="button";apply.textContent="Apply";
+apply.onclick=()=>applyPreset(preset);
+row.appendChild(apply);
+const dl=document.createElement("button");dl.type="button";dl.className="secondary";dl.textContent="Download";
+dl.onclick=()=>downloadPreset(preset);
+row.appendChild(dl);
+const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Delete";
+del.onclick=()=>{const list=loadMyPresets();list.splice(index,1);storeMyPresets(list);renderPresets();presetStatus('Deleted "'+preset.name+'".');};
+row.appendChild(del);
+myBox.appendChild(row);
+});
+presetStatus(mine.length+" saved preset"+(mine.length===1?"":"s")+" on this device.");
+}
+function currentPresetFromUI(){
+const name=($("presetName")?.value||"").trim()||(rackTargetKind==="master"?"My Master Chain":"My Track Chain");
+return RackLib.serializePreset({name,target:rackTargetKind,chain:currentRackChain(),
+instrument:{preset:instrumentState.preset,octave:instrumentState.octave}});
+}
+function downloadPreset(preset){
+const blob=new Blob([JSON.stringify(preset,null,2)],{type:"application/json"});
+const fileName=preset.name.replace(/[^a-z0-9-_]+/gi,"-").toLowerCase()+".starrise-preset.json";
+if(typeof download==="function")download(blob,fileName);
+presetStatus('Preset file "'+fileName+'" download requested. Share it with another creator to pass the chain along.');
+}
+// ---- WAM hosting ----
+function ensureWamHost(){
+if(!RackLib)return null;
+if(!wamHost)wamHost=RackLib.createWamHost({importModule:url=>import(url)});
+return wamHost;
+}
+async function loadWamPlugin(url){
+const host=ensureWamHost();
+if(!host){wamStatus("The rack module did not load. Reload the studio to try again.");return null;}
+try{
+wamStatus("Loading plugin…");
+const ac=await ready();
+const record=await host.load(url,ac);
+const slot={id:record.id,type:"wam",bypass:false,params:{},wam:{url:record.url,name:record.name}};
+const chain=currentRackChain();
+if(chain.length>=RackLib.MAX_SLOTS)throw new Error("This rack is full ("+RackLib.MAX_SLOTS+" effects). Remove one before adding the plugin.");
+setRackChain([...chain,slot]);
+await renderWamPlugins();
+renderRackUI();
+wamStatus('Loaded "'+record.name+'" into '+rackTargetName()+". Press play to hear it; its controls are below.");
+return record;
+}catch(e){
+wamStatus("Plugin load failed: "+e.message);
+return null;
+}
+}
+async function ensureWamSlots(){
+if(!RackLib)return;
+const host=ensureWamHost();
+if(!host)return;
+const owners=[{get:()=>masterSettings.rack,set:c=>{masterSettings.rack=c;}},
+...tracks.map(t=>({get:()=>t.rack,set:c=>{t.rack=c;}}))];
+for(const owner of owners){
+const chain=RackLib.normalizeChain(owner.get());
+for(const slot of chain){
+if(slot.type!=="wam"||host.instances.has(slot.id))continue;
+try{
+const ac=await ready();
+const record=await host.load(slot.wam.url,ac);
+slot.id=record.id;
+}catch(e){wamStatus('A preset plugin could not load: '+e.message);}
+}
+owner.set(RackLib.normalizeChain(chain));
+}
+await renderWamPlugins();
+}
+async function renderWamPlugins(){
+const box=$("wamPlugins");
+if(!box)return;
+box.innerHTML="";
+if(!wamHost||!wamHost.instances.size)return;
+for(const record of wamHost.instances.values()){
+const card=document.createElement("div");
+card.className="panel wam-plugin";
+const head=document.createElement("div");
+head.className="toolbar";
+const title=document.createElement("strong");
+title.textContent=record.name;
+head.appendChild(title);
+const remove=document.createElement("button");remove.type="button";remove.className="secondary";remove.textContent="Unload";
+remove.onclick=()=>{
+record.destroy();
+masterSettings.rack=RackLib.removeSlot(masterSettings.rack,record.id);
+tracks.forEach(t=>{t.rack=RackLib.removeSlot(t.rack,record.id);});
+renderWamPlugins();renderRackUI();
+wamStatus('Unloaded "'+record.name+'" and removed it from every rack.');
+};
+head.appendChild(remove);
+card.appendChild(head);
+try{
+const gui=await record.createGui();
+if(gui)card.appendChild(gui);
+else{
+const note=document.createElement("p");note.className="note";
+note.textContent="This plugin offers no on-screen controls; it runs with its default settings.";
+card.appendChild(note);
+}
+}catch(e){
+const note=document.createElement("p");note.className="note";
+note.textContent="This plugin's controls could not open, but its audio is inserted. Unload it if playback sounds wrong.";
+card.appendChild(note);
+}
+box.appendChild(card);
+}
+}
+// ---- rack wiring ----
+(function initRack(){
+if(!$("rackSlots"))return;
+const kindSelect=$("rackTargetKind");
+if(kindSelect)kindSelect.onchange=()=>{rackTargetKind=kindSelect.value==="master"?"master":"track";renderRackUI();};
+const trackSelect=$("rackTrackSelect");
+if(trackSelect)trackSelect.onchange=()=>{rackTrackId=Number(trackSelect.value)||null;renderRackUI();};
+document.querySelectorAll("[data-rack-add]").forEach(button=>{
+button.onclick=()=>{
+if(!RackLib)return;
+try{
+setRackChain(RackLib.addSlot(currentRackChain(),button.dataset.rackAdd));
+renderRackUI();
+}catch(e){rackStatus(e.message);}
+};
+});
+const saveBtn=$("savePreset");
+if(saveBtn)saveBtn.onclick=()=>{
+if(!RackLib)return;
+try{
+const preset=currentPresetFromUI();
+if(!preset.chain.length){presetStatus("Add at least one effect before saving a preset.");return;}
+const list=loadMyPresets().filter(p=>p.name!==preset.name);
+list.push(preset);storeMyPresets(list);renderPresets();
+presetStatus('Saved "'+preset.name+'" on this device. Download it to share the chain.');
+}catch(e){presetStatus(e.message);}
+};
+const exportBtn=$("exportPreset");
+if(exportBtn)exportBtn.onclick=()=>{
+if(!RackLib)return;
+try{
+const preset=currentPresetFromUI();
+if(!preset.chain.length){presetStatus("Add at least one effect before downloading a preset.");return;}
+downloadPreset(preset);
+}catch(e){presetStatus(e.message);}
+};
+const importInput=$("importPreset");
+if(importInput)importInput.onchange=async event=>{
+const file=event.target.files[0];
+if(!file)return;
+try{
+const preset=RackLib.parsePreset(await file.text());
+const list=loadMyPresets().filter(p=>p.name!==preset.name);
+list.push(preset);storeMyPresets(list);
+await applyPreset(preset);
+renderPresets();
+}catch(e){presetStatus("Preset import failed: "+e.message);}
+finally{event.target.value="";}
+};
+const loadBtn=$("loadWam");
+if(loadBtn)loadBtn.onclick=()=>loadWamPlugin($("wamUrl")?.value||"");
+const exampleBtn=$("loadWamExample");
+if(exampleBtn)exampleBtn.onclick=()=>loadWamPlugin("./css/studio-wam-example.js");
+document.querySelectorAll("[data-tab]").forEach(button=>{
+button.addEventListener("click",()=>{if(button.dataset.tab==="plugins")renderRackUI();});
+});
+renderRackUI();
+renderPresets();
+})();
+
 $("exportMix").onclick=async()=>{
 try{
 status("Rendering full song...");
@@ -3861,7 +4309,8 @@ recording:recordingSettings(),
 kit:currentKit,swing:swingPct,
 instrument:{preset:instrumentState.preset,octave:instrumentState.octave,
 steps:instrumentState.steps.map(cell=>cell?{...cell}:null)},
-master:{level:masterSettings.level,limiter:masterSettings.limiter,style:masterSettings.style},
+master:{level:masterSettings.level,limiter:masterSettings.limiter,style:masterSettings.style,
+rack:typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack.normalizeChain(masterSettings.rack):[]},
 pads:pads.map(p=>({name:p.name,pattern:[...p.pattern],velocity:[...p.velocity],
 volume:p.volume??1,pan:p.pan??0,oneShot:p.oneShot?{...p.oneShot}:null})),
 tracks:tracks.map(t=>({
@@ -3873,7 +4322,8 @@ compression:t.compression,reverb:t.reverb,delay:t.delay,highpass:t.highpass??80,
 chorus:t.chorus??0,chorusRate:t.chorusRate??1.2,chorusDepth:t.chorusDepth??4,
 saturation:t.saturation??0,width:t.width??100,pingpong:!!t.pingpong,
 delayTime:t.delayTime??.25,delayFb:t.delayFb??.25,reverbDecay:t.reverbDecay??1.5,
-compKnee:t.compKnee??6,compMakeup:t.compMakeup??0
+compKnee:t.compKnee??6,compMakeup:t.compMakeup??0,
+rack:typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack.normalizeChain(t.rack):[]
 }))
 };
 }
@@ -3914,7 +4364,8 @@ steps:optSteps(data.instrument?.steps)
 master:{
 level:optNumber(data.master?.level,1,0,1.5),
 limiter:optBool(data.master?.limiter,true),
-style:["clean","punch","warm","loud"].includes(data.master?.style)?data.master.style:"clean"
+style:["clean","punch","warm","loud"].includes(data.master?.style)?data.master.style:"clean",
+rack:typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack.normalizeChain(data.master?.rack):[]
 },
 pads:data.pads.map((p,i)=>{
 if(!p||!Array.isArray(p.pattern)||p.pattern.length!==16||p.pattern.some(s=>typeof s!=="boolean")){
@@ -3953,7 +4404,8 @@ delayTime:optNumber(t.delayTime,.25,.05,1.5),
 delayFb:optNumber(t.delayFb,.25,0,.75),
 reverbDecay:optNumber(t.reverbDecay,1.5,.2,5),
 compKnee:optNumber(t.compKnee,6,0,30),
-compMakeup:optNumber(t.compMakeup,0,0,12)
+compMakeup:optNumber(t.compMakeup,0,0,12),
+rack:typeof StarRiseStudioRack!=="undefined"?StarRiseStudioRack.normalizeChain(t.rack):[]
 };
 })
 };
@@ -4085,6 +4537,7 @@ $("projectName").value=settings.name;$("bpm").value=settings.bpm;
 applyRecordingSettings(settings.recording);
 applyStudioProSettings(settings);
 renderPads();renderSequencer();renderTracks();
+if(typeof renderRackUI==="function")renderRackUI();
 return true;
 }
 
@@ -4098,6 +4551,7 @@ settings.pads.forEach((p,i)=>Object.assign(pads[i],p));
 settings.tracks.forEach((saved,i)=>{if(tracks[i])Object.assign(tracks[i],saved);});
 applyStudioProSettings(settings);
 renderPads();renderSequencer();renderTracks();
+if(typeof renderRackUI==="function")renderRackUI();
 }
 
 function audioToJSON(audio){

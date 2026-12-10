@@ -254,7 +254,12 @@ test('master bus warms the mix when a WaveShaper exists and stays clean without 
   assert.ok(shaper, 'tape warmth shaper sits on the bus');
   assert.ok(shaper.curve && shaper.curve.length === 1024, 'warmth curve is a 1024-point tanh');
   const input = full.events.find(n => n.kind === 'gain');
-  assert.ok(input.connections.includes(shaper), 'input feeds the warmth stage');
+  // Phase 2: the master rack insert sits between input and warmth, so the
+  // path is input -> rackIn -> rackOut -> shaper (empty rack = straight through).
+  const rackIn = input.connections[0];
+  assert.ok(rackIn && rackIn.kind === 'gain', 'input feeds the master rack insert');
+  const rackOut = rackIn.connections[0];
+  assert.ok(rackOut && rackOut.connections.includes(shaper), 'rack output feeds the warmth stage');
   const bare = recordingContext(false, true);
   context.__ac = bare;
   const bus2 = run(context, 'getMasterBus(__ac)');
