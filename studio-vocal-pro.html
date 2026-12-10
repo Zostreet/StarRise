@@ -260,6 +260,7 @@ button.secondary{background:#4a4368}
 <button data-tab="export">Export</button>
 <button data-tab="connect">Connect</button>
 <button data-tab="plugins">Plugins</button>
+<button data-tab="share">Share &amp; Connect</button>
 <button id="srPitchNav" type="button" data-tab="pitch">Pitch Correction</button>
 </nav>
 
@@ -713,6 +714,111 @@ Drop WAV, MP3, or MIDI files here — or use the picker below.
 </div>
 </section>
 
+<section id="share" class="view">
+<div class="panel">
+<h2>Share &amp; Connect</h2>
+<p class="note">Your open studio, all in one place. <strong>Connect</strong> links your gear (MIDI controllers, interfaces, DAW import/export). <strong>Plugins</strong> adds effects and third-party WAM plugins. <strong>Share &amp; Connect</strong> sends finished songs out: release packages for distributors, social-ready clips, and collaboration packages for other creators. Everything here runs locally in this browser — StarRise never uploads your music anywhere.</p>
+<div class="toolbar">
+<button type="button" data-goto-tab="connect">Gear &amp; DAW Connections</button>
+<button type="button" data-goto-tab="plugins" class="secondary">Plugins &amp; Effects</button>
+<button type="button" data-goto-tab="export" class="secondary">Plain WAV / MIDI Export</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Release Your Song</h2>
+<p class="note">Build a distribution-ready package: WAV master, cover art, and metadata, zipped for the distributor you choose. Honest note: no major distributor offers a public upload API for web apps, so StarRise prepares everything and walks you through their upload — it does not submit releases for you.</p>
+<div class="controls">
+<label>Song title
+<input id="relTitle" type="text" placeholder="Song title">
+</label>
+<label>Artist name
+<input id="relArtist" type="text" placeholder="Artist name as it should appear on streaming">
+</label>
+<label>Featuring (optional)
+<input id="relFeaturing" type="text" placeholder="Featured artist">
+</label>
+<label>Genre
+<select id="relGenre"></select>
+</label>
+<label><span>Explicit lyrics</span><input id="relExplicit" type="checkbox"></label>
+<label>ISRC (optional)
+<input id="relIsrc" type="text" placeholder="US-XXX-26-00001 or leave blank">
+</label>
+<label>Release date
+<input id="relDate" type="date">
+</label>
+<label>Label
+<input id="relLabel" type="text" value="Fam Entertainment LLC">
+</label>
+<label>Cover art (square JPG/PNG, 3000 x 3000 ideal)
+<input id="relCover" type="file" accept="image/jpeg,image/png">
+</label>
+</div>
+<img id="relCoverPreview" alt="Cover art preview" style="display:none;max-width:180px;border-radius:8px;margin:8px 0">
+<label>Lyrics (optional)
+<textarea id="relLyrics" rows="4" placeholder="Paste lyrics — they ride along in the package"></textarea>
+</label>
+<div class="toolbar">
+<button id="buildRelease" type="button">Download Release Package</button>
+</div>
+<p class="note" id="releaseStatus" role="status">Fill in the title, artist, and cover art, then download your package.</p>
+<h3>Distributor upload guides</h3>
+<div id="distributorGuides"></div>
+</div>
+
+<div class="panel">
+<h2>Post to Social</h2>
+<p class="note">Make a vertical 9:16 clip with your cover art (or StarRise art), a caption that points back to starrisebyfament.com, and share it from your phone. Clips record in real time in this browser; if video recording is unavailable here, StarRise downloads a post-ready package instead.</p>
+<div class="controls">
+<label>Platform
+<select id="socPlatform"></select>
+</label>
+<label>Clip length
+<select id="socLength">
+<option value="15">15 seconds</option>
+<option value="30" selected>30 seconds</option>
+<option value="60">60 seconds</option>
+<option value="0">Full song (platform cap applies)</option>
+</select>
+</label>
+<label>Hook line (optional)
+<input id="socHook" type="text" placeholder="One line that makes people stop scrolling">
+</label>
+</div>
+<div class="toolbar">
+<button id="buildClip" type="button">Build Social Clip</button>
+<button id="shareClip" class="secondary" type="button" disabled>Share Clip</button>
+<button id="copyCaption" class="secondary" type="button">Copy Caption</button>
+</div>
+<label>Caption
+<textarea id="socCaption" rows="5"></textarea>
+</label>
+<p class="note" id="socialStatus" role="status">Pick a platform and build your clip. The caption updates as you type.</p>
+</div>
+
+<div class="panel">
+<h2>Collaborate</h2>
+<p class="note">Two ways to work with other creators. A <strong>share link</strong> carries the song blueprint — beat, melody, mix, and effects — so a collaborator can open it in StarRise and build on it; links never carry audio and work best under about 2,000 characters. A <strong>collab package</strong> carries everything: the full project with audio, WAV stems for any DAW, and your notes.</p>
+<div class="controls">
+<label>Your name (optional)
+<input id="collabFrom" type="text" placeholder="Your artist name">
+</label>
+<label>Notes for your collaborator
+<textarea id="collabNotes" rows="3" placeholder="What should they do? Verse here, hook there, key/tempo notes..."></textarea>
+</label>
+</div>
+<div class="toolbar">
+<button id="copyShareLink" type="button">Copy Share Link</button>
+<button id="downloadCollab" class="secondary" type="button">Download Collab Package</button>
+<label>Import Collab Package or Project
+<input id="importCollab" type="file" accept=".zip,.json,application/zip,application/json">
+</label>
+</div>
+<p class="note" id="collabStatus" role="status">Share links open right in StarRise Studio. Packages open here or in any DAW via the stems.</p>
+</div>
+</section>
+
 <section class="panel">
 <h2>Session Information</h2>
 <p class="note">
@@ -727,6 +833,7 @@ native VST/AU plugin hosting (web plugins use the WAM standard instead), or real
 
 <script src="css/studio-connect.js"></script>
 <script src="css/studio-rack.js"></script>
+<script src="css/studio-share.js"></script>
 <script>
 "use strict";
 
@@ -4246,6 +4353,279 @@ button.addEventListener("click",()=>{if(button.dataset.tab==="plugins")renderRac
 renderRackUI();
 renderPresets();
 })();
+
+// STARRISE_SHARE (Phase 3): app connections — release packages,
+// social clips, and collaboration sharing. Pure format/metadata work
+// lives in css/studio-share.js (unit-tested); everything here is
+// additive, local-only, and degrades to a plain message where a
+// browser API is missing.
+const ShareLib=typeof StarRiseStudioShare!=="undefined"?StarRiseStudioShare:null;
+function shareStatus(id,message){const el=$(id);if(el)el.textContent=message;}
+function textBytes(text){return new TextEncoder().encode(text);}
+function blobBytes(blob){return blob.arrayBuffer().then(b=>new Uint8Array(b));}
+function currentReleaseMeta(){
+if(!ShareLib)return{meta:{},errors:["Share tools failed to load."],warnings:[]};
+return ShareLib.normalizeReleaseMeta({
+title:$("relTitle").value,artist:$("relArtist").value,featuring:$("relFeaturing").value,
+genre:$("relGenre").value,explicit:$("relExplicit").checked,isrc:$("relIsrc").value,
+releaseDate:$("relDate").value,label:$("relLabel").value,lyrics:$("relLyrics").value});
+}
+let coverState=null; // {file,bytes,width,height,image}
+async function loadCover(file){
+const bytes=await blobBytes(file);
+const url=URL.createObjectURL(file);
+const image=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("That cover file could not be read as an image."));img.src=url;});
+coverState={file,bytes,width:image.naturalWidth,height:image.naturalHeight,image};
+const preview=$("relCoverPreview");preview.src=url;preview.style.display="block";
+const check=ShareLib.validateCover({width:coverState.width,height:coverState.height,type:file.type,size:file.size});
+const notes=[...check.errors,...check.warnings];
+shareStatus("releaseStatus",notes.length?notes.join(" "):"Cover art looks good ("+coverState.width+" x "+coverState.height+").");
+return check;
+}
+function renderDistributorGuides(){
+const box=$("distributorGuides");if(!box||!ShareLib)return;
+box.innerHTML="";
+ShareLib.DISTRIBUTORS.forEach(d=>{
+const wrap=document.createElement("div");wrap.className="panel";
+const h=document.createElement("h3");h.textContent=d.name;wrap.append(h);
+const note=document.createElement("p");note.className="note";note.textContent=d.note+" StarRise prepares your package; "+d.name+" does not offer a public upload API, so the final upload happens on their site with the steps below.";wrap.append(note);
+const links=document.createElement("div");links.className="toolbar";
+const open=document.createElement("a");open.href=d.signupUrl;open.target="_blank";open.rel="noopener noreferrer";open.textContent="Open "+d.name;links.append(open);
+wrap.append(links);
+const details=document.createElement("details");
+const summary=document.createElement("summary");summary.textContent="Upload checklist";details.append(summary);
+const ol=document.createElement("ol");
+d.checklist.forEach(step=>{const li=document.createElement("li");li.textContent=step;ol.append(li);});
+details.append(ol);wrap.append(details);
+box.append(wrap);
+});
+}
+async function buildReleasePackage(){
+if(!ShareLib)throw Error("Share tools failed to load. Reload the page and try again.");
+const{meta,errors,warnings}=currentReleaseMeta();
+if(!coverState)errors.push("Add cover art (square JPG or PNG).");
+else{const check=ShareLib.validateCover({width:coverState.width,height:coverState.height,type:coverState.file.type,size:coverState.file.size});errors.push(...check.errors);warnings.push(...check.warnings);}
+if(errors.length){shareStatus("releaseStatus",errors.join(" "));return;}
+shareStatus("releaseStatus","Rendering your master...");
+const buffer=await renderSession();
+const wavBlob=encodeWav(buffer);
+const base=safeName();
+const coverExt=coverState.file.type==="image/png"?"png":"jpg";
+const fileNames=[base+".wav","cover."+coverExt,"metadata.json","README.txt"];
+if(meta.lyrics.trim())fileNames.push("lyrics.txt");
+const manifest=ShareLib.buildReleaseManifest(meta,fileNames);
+const files=[
+{name:base+".wav",data:await blobBytes(wavBlob)},
+{name:"cover."+coverExt,data:coverState.bytes},
+{name:"metadata.json",data:textBytes(JSON.stringify(manifest,null,2))},
+{name:"README.txt",data:textBytes(ShareLib.releaseReadme(meta,null))}
+];
+if(meta.lyrics.trim())files.push({name:"lyrics.txt",data:textBytes(meta.lyrics)});
+const zip=ShareLib.createZip(files);
+download(new Blob([zip],{type:"application/zip"}),base+"-release-package.zip");
+shareStatus("releaseStatus","Release package downloaded: WAV master, cover art, metadata, and upload guide."+(warnings.length?" Heads up: "+warnings.join(" "):"")+" Next: open your distributor guide below and upload.");
+}
+// ---- social clips ----
+let lastClipFile=null;
+function refreshCaption(){
+if(!ShareLib)return;
+const{meta}=currentReleaseMeta();
+const caption=ShareLib.buildCaption({...meta,title:meta.title||$("projectName").value},$("socPlatform").value,{hook:$("socHook").value});
+$("socCaption").value=caption;
+}
+function sliceBuffer(buffer,seconds){
+const rate=buffer.sampleRate;
+const length=Math.min(buffer.length,Math.ceil(seconds*rate));
+const out=new OfflineAudioContext(buffer.numberOfChannels,length,rate);
+const src=out.createBufferSource();src.buffer=buffer;src.connect(out.destination);src.start();
+return out.startRendering();
+}
+function drawClipFrame(ctx,plan,meta,buffer,progress){
+const W=plan.width,H=plan.height;
+const grad=ctx.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,"#2a0a4a");grad.addColorStop(1,"#12041f");
+ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+const artSize=Math.min(W*0.86,900);
+const ax=(W-artSize)/2,ay=H*0.12;
+if(coverState&&coverState.image){ctx.drawImage(coverState.image,ax,ay,artSize,artSize);}
+else{
+ctx.fillStyle="#3b1166";ctx.fillRect(ax,ay,artSize,artSize);
+ctx.fillStyle="#f5c542";ctx.font="bold 120px sans-serif";ctx.textAlign="center";
+ctx.fillText("★",W/2,ay+artSize/2+40);
+}
+ctx.strokeStyle="#f5c542";ctx.lineWidth=6;ctx.strokeRect(ax,ay,artSize,artSize);
+ctx.fillStyle="#ffffff";ctx.textAlign="center";
+ctx.font="bold 64px sans-serif";
+const title=(meta.title||$("projectName").value||"StarRise Song").slice(0,40);
+ctx.fillText(title,W/2,ay+artSize+110,W*0.9);
+ctx.font="44px sans-serif";ctx.fillStyle="#e8d9ff";
+ctx.fillText((meta.artist||"StarRise Artist").slice(0,40),W/2,ay+artSize+180,W*0.9);
+// waveform bars
+const data=buffer.getChannelData(0);
+const bars=48,bw=W*0.86/bars,baseY=H*0.86;
+for(let i=0;i<bars;i++){
+const idx=Math.floor(i/bars*data.length);
+let peak=0;for(let j=0;j<200&&idx+j<data.length;j++)peak=Math.max(peak,Math.abs(data[idx+j]));
+const h=20+peak*220;
+ctx.fillStyle=i/bars<=progress?"#f5c542":"#6b4fa1";
+ctx.fillRect(W*0.07+i*bw,baseY-h,bw*0.7,h);
+}
+ctx.fillStyle="#f5c542";ctx.font="bold 40px sans-serif";
+ctx.fillText("starrisebyfament.com",W/2,H-70);
+}
+async function recordClipVideo(buffer,plan,meta){
+if(typeof MediaRecorder==="undefined"||typeof HTMLCanvasElement==="undefined"||!HTMLCanvasElement.prototype.captureStream)throw Error("no-recorder");
+const canvas=document.createElement("canvas");canvas.width=plan.width;canvas.height=plan.height;
+const ctx=canvas.getContext("2d");
+const ac=new (window.AudioContext||window.webkitAudioContext)();
+const dest=ac.createMediaStreamDestination();
+const src=ac.createBufferSource();src.buffer=buffer;src.connect(dest);
+const stream=new MediaStream([...canvas.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
+const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(m=>{try{return MediaRecorder.isTypeSupported(m);}catch(e){return false;}});
+const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+const done=new Promise(resolve=>{recorder.onstop=resolve;});
+const startedAt=performance.now();
+function frame(){
+const progress=Math.min(1,(performance.now()-startedAt)/1000/plan.seconds);
+drawClipFrame(ctx,plan,meta,buffer,progress);
+if(progress<1&&recorder.state==="recording")requestAnimationFrame(frame);
+}
+recorder.start(250);src.start();requestAnimationFrame(frame);
+await new Promise(resolve=>setTimeout(resolve,plan.seconds*1000+150));
+try{src.stop();}catch(e){}
+recorder.stop();await done;await ac.close();
+const type=recorder.mimeType||"video/webm";
+return new Blob(chunks,{type});
+}
+async function buildSocialClip(){
+if(!ShareLib)throw Error("Share tools failed to load. Reload the page and try again.");
+shareStatus("socialStatus","Rendering your song...");
+const full=await renderSession();
+const plan=ShareLib.clipPlan($("socPlatform").value,Number($("socLength").value),full.duration);
+const buffer=await sliceBuffer(full,plan.seconds);
+const{meta}=currentReleaseMeta();
+refreshCaption();
+const caption=$("socCaption").value;
+const base=safeName();
+try{
+shareStatus("socialStatus","Recording your "+plan.seconds+"-second vertical clip in real time — keep this tab open...");
+const video=await recordClipVideo(buffer,plan,meta);
+const ext=video.type.includes("mp4")?"mp4":"webm";
+lastClipFile=new File([video],base+"-"+plan.platform+"-clip."+ext,{type:video.type});
+download(video,lastClipFile.name);
+$("shareClip").disabled=false;
+shareStatus("socialStatus","Clip downloaded ("+plan.width+"x"+plan.height+", "+plan.seconds+"s"+(plan.trimmed?", trimmed to the platform cap":"")+"). Copy the caption, then post it — or tap Share Clip on your phone.");
+}catch(e){
+if(e.message!=="no-recorder")throw e;
+const files=[{name:base+".wav",data:await blobBytes(encodeWav(buffer))},{name:"caption.txt",data:textBytes(caption)}];
+if(coverState)files.push({name:"cover."+(coverState.file.type==="image/png"?"png":"jpg"),data:coverState.bytes});
+download(new Blob([ShareLib.createZip(files)],{type:"application/zip"}),base+"-"+plan.platform+"-post-package.zip");
+shareStatus("socialStatus","This browser cannot record video clips, so StarRise downloaded a post package instead: trimmed WAV, cover art, and caption. Post it from your phone's app.");
+}
+}
+async function shareLastClip(){
+if(!lastClipFile){shareStatus("socialStatus","Build a clip first, then share it.");return;}
+const caption=$("socCaption").value;
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[lastClipFile]})){
+await navigator.share({files:[lastClipFile],text:caption,title:lastClipFile.name});
+shareStatus("socialStatus","Share sheet opened — pick your app to post.");
+}else if(navigator.share){
+await navigator.share({text:caption,title:lastClipFile.name});
+shareStatus("socialStatus","Caption shared. Attach the downloaded clip file in the app to finish posting.");
+}else{
+shareStatus("socialStatus","Sharing is not available in this browser. The clip is in your Downloads — post it from the app and paste the caption.");
+}
+}
+// ---- collaboration ----
+async function copyShareLink(){
+if(!ShareLib)throw Error("Share tools failed to load. Reload the page and try again.");
+const link=ShareLib.shareLinkFor(window.location.href,projectSettings());
+if(link.overHard){shareStatus("collabStatus","This project is too detailed for a link ("+link.length+" characters). Download the collab package instead — it carries everything.");return;}
+try{await navigator.clipboard.writeText(link.url);}catch(e){window.prompt("Copy your share link:",link.url);}
+shareStatus("collabStatus","Share link copied ("+link.length+" characters). It carries the beat, melody, mix, and effects — audio travels in the collab package."+(link.overSoft?" Long links can break in some apps; the package is the safer send.":""));
+}
+async function downloadCollabPackage(){
+if(!ShareLib)throw Error("Share tools failed to load. Reload the page and try again.");
+shareStatus("collabStatus","Building your collab package...");
+const base=safeName();
+const stemNames=[];
+const files=[];
+for(let i=0;i<tracks.length;i++){
+const buffer=await renderSession(tracks[i]);
+const name="stems/"+base+"-track-"+(i+1)+".wav";
+stemNames.push(name);
+files.push({name,data:await blobBytes(encodeWav(buffer))});
+}
+const manifest=ShareLib.buildCollabManifest({projectName:$("projectName").value,from:$("collabFrom").value,notes:$("collabNotes").value,bpm:Number($("bpm").value),stems:stemNames});
+files.push({name:base+"-project.json",data:textBytes(JSON.stringify(projectToJSON(projectSnapshot())))});
+files.push({name:"collab.json",data:textBytes(JSON.stringify(manifest,null,2))});
+files.push({name:"README.txt",data:textBytes(ShareLib.collabReadme(manifest))});
+download(new Blob([ShareLib.createZip(files)],{type:"application/zip"}),base+"-collab-package.zip");
+shareStatus("collabStatus","Collab package downloaded: full project with audio, "+stemNames.length+" stem(s), and your notes. Send it to your collaborator any way you like.");
+}
+async function inflateEntry(entry){
+if(entry.method===0)return entry.data;
+if(entry.method===8&&typeof DecompressionStream!=="undefined"){
+const stream=new Blob([entry.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+throw Error("One file in that package uses compression this browser cannot open. Ask your collaborator to re-send a StarRise collab package.");
+}
+async function openSharedProject(parsed,sourceLabel){
+const data=projectFromJSON(parsed);
+if(data.version===1){applyLegacySettings(data);shareStatus("collabStatus","Older settings opened from "+sourceLabel+". Audio was not included.");return;}
+if(await applyFullProject(data))shareStatus("collabStatus","Project opened from "+sourceLabel+" with its audio and mix. Choose Save Project to keep it on this device.");
+else shareStatus("collabStatus","Opening cancelled. Your current session is unchanged.");
+}
+async function importCollabFile(file){
+if(!ShareLib)throw Error("Share tools failed to load. Reload the page and try again.");
+const bytes=await blobBytes(file);
+const isZip=bytes.length>4&&bytes[0]===0x50&&bytes[1]===0x4b;
+if(!isZip){await openSharedProject(JSON.parse(new TextDecoder().decode(bytes)),"the project file");return;}
+const entries=ShareLib.readZip(bytes);
+const projectEntry=entries.find(e=>/\.json$/i.test(e.name)&&!/collab\.json$/i.test(e.name)&&!/metadata\.json$/i.test(e.name));
+if(!projectEntry)throw Error("That package has no StarRise project file inside. Stems can be imported from Connect > Import From Other Apps.");
+const projectBytes=await inflateEntry(projectEntry);
+if(projectEntry.method===0&&!ShareLib.verifyZipEntry(projectEntry))throw Error("That package looks damaged (checksum mismatch). Ask your collaborator to send it again.");
+await openSharedProject(JSON.parse(new TextDecoder().decode(projectBytes)),"the collab package");
+}
+async function openShareLinkFromHash(){
+if(!ShareLib)return;
+const hash=window.location.hash||"";
+if(!hash.includes(ShareLib.SHARE_PREFIX))return;
+const encoded=hash.slice(hash.indexOf(ShareLib.SHARE_PREFIX)+ShareLib.SHARE_PREFIX.length);
+try{
+const parsed=ShareLib.decodeShareState(encoded);
+if(tracks.length&&!window.confirm("Open the shared StarRise project from this link? It replaces the current session (beat, melody, mix, effects — no audio). Save a backup first if you need this session."))return;
+document.querySelector('[data-tab="share"]')?.click();
+await projectAction("Opening shared project...",async()=>{await openSharedProject(parsed,"the share link");});
+history.replaceState(null,"",window.location.pathname+window.location.search);
+}catch(e){shareStatus("collabStatus","That share link could not be opened: "+e.message);}
+}
+function initShare(){
+if(!ShareLib)return;
+const genre=$("relGenre");
+ShareLib.GENRES.forEach(g=>{const o=document.createElement("option");o.textContent=g;genre.append(o);});
+const platform=$("socPlatform");
+Object.values(ShareLib.SOCIAL_PLATFORMS).forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;platform.append(o);});
+$("relTitle").value=$("projectName").value||"";
+renderDistributorGuides();refreshCaption();
+$("relCover").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await loadCover(f);}catch(err){shareStatus("releaseStatus",err.message);}e.target.value="";};
+$("buildRelease").onclick=()=>buildReleasePackage().catch(e=>shareStatus("releaseStatus","Release package failed: "+e.message));
+$("buildClip").onclick=()=>buildSocialClip().catch(e=>shareStatus("socialStatus","Clip build failed: "+e.message));
+$("shareClip").onclick=()=>shareLastClip().catch(e=>shareStatus("socialStatus","Share failed: "+e.message));
+$("copyCaption").onclick=async()=>{refreshCaption();try{await navigator.clipboard.writeText($("socCaption").value);shareStatus("socialStatus","Caption copied. Paste it into your post.");}catch(e){$("socCaption").select();shareStatus("socialStatus","Caption selected — copy it with your keyboard or long-press.");}};
+["socPlatform","socHook"].forEach(id=>$(id).addEventListener("input",refreshCaption));
+["relTitle","relArtist","relFeaturing"].forEach(id=>$(id).addEventListener("input",refreshCaption));
+$("projectName").addEventListener("input",()=>{if(!$("relTitle").value)$("relTitle").value=$("projectName").value;refreshCaption();});
+$("copyShareLink").onclick=()=>copyShareLink().catch(e=>shareStatus("collabStatus","Share link failed: "+e.message));
+$("downloadCollab").onclick=()=>downloadCollabPackage().catch(e=>shareStatus("collabStatus","Collab package failed: "+e.message));
+$("importCollab").onchange=e=>{const f=e.target.files[0];if(!f)return;projectAction("Opening collab package...",async()=>{await importCollabFile(f);}).finally(()=>e.target.value="");};
+document.querySelectorAll("[data-goto-tab]").forEach(btn=>{btn.onclick=()=>document.querySelector('[data-tab="'+btn.dataset.gotoTab+'"]')?.click();});
+openShareLinkFromHash();
+}
+initShare();
 
 $("exportMix").onclick=async()=>{
 try{
