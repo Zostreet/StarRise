@@ -51,6 +51,8 @@
     if (parts.length < 2 || parts.length > 3) return null;
     var nums = parts.map(Number);
     if (nums.some(function (n) { return !isFinite(n) || n < 0; })) return null;
+    if (nums[nums.length - 1] >= 60) return null;
+    if (nums.length === 3 && nums[1] >= 60) return null;
     if (nums.length === 2) return nums[0] * 60 + nums[1];
     return nums[0] * 3600 + nums[1] * 60 + nums[2];
   }
@@ -72,6 +74,12 @@
       if (typeof c.percent !== 'number' || !(c.percent > 0) || c.percent > 100) {
         errors.push('Every credit needs a split between 0 and 100%.');
       }
+    });
+    var seen = {};
+    credits.forEach(function (c) {
+      var key = String(c.name || '').trim().toLowerCase();
+      if (key && seen[key]) errors.push('Duplicate credit name: ' + c.name + ' — combine their splits.');
+      seen[key] = true;
     });
     var total = splitsTotal(credits);
     if (Math.abs(total - 100) > 0.01) {
@@ -149,7 +157,7 @@
   function addComment(project, input) {
     var seconds = typeof input.timestampSeconds === 'number'
       ? input.timestampSeconds : parseTimestamp(input.timestamp);
-    if (seconds == null || seconds < 0) return null;
+    if (seconds == null || !isFinite(seconds) || seconds < 0) return null;
     if (!String(input.body || '').trim()) return null;
     var comment = {
       id: input.id || uid('comment'),
@@ -204,7 +212,9 @@
   }
 
   function saveLocal(projects, storage) {
-    (storage || global.localStorage).setItem(STORAGE_KEY, JSON.stringify(projects));
+    try {
+      (storage || global.localStorage).setItem(STORAGE_KEY, JSON.stringify(projects));
+    } catch (e) { /* quota/private mode: keep working in-memory this session */ }
     return projects;
   }
 

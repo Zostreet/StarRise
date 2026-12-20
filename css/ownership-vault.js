@@ -200,7 +200,7 @@
       return r.certificate_id !== record.certificate_id;
     });
     records.unshift(record);
-    store.setItem(STORAGE_KEY, JSON.stringify(records));
+    try { store.setItem(STORAGE_KEY, JSON.stringify(records)); } catch (e) { /* quota/private mode */ }
     return records;
   }
 
