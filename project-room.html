@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Room | StarRise</title>
+<meta name="description" content="StarRise Project Room: every version of your song in one place, timestamped feedback from collaborators, credits and splits collected while you create, and a release-prep checklist. Hip hop and soul, built in Charlotte.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#080812;color:#fff;min-height:100vh;line-height:1.6}
+header{padding:18px 24px;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:bold}
+nav{display:flex;gap:14px;flex-wrap:wrap}
+nav a{color:#bbb}nav a:hover{color:#fff}
+main{width:min(980px,calc(100% - 30px));margin:30px auto 60px}
+.hero,.panel{border:1px solid #ffffff18;border-radius:20px;background:#ffffff08;padding:25px;margin-bottom:20px}
+.hero{border-color:#f5c54266;background:linear-gradient(135deg,#1a0b2e,#080812 60%)}
+.eyebrow{color:#f5c542;font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+h1{font-size:36px;line-height:1.15;margin:10px 0}
+h2{color:#f5c542}h3{margin:0 0 4px}
+.muted{color:#aaa}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff33;background:#12122a;color:#fff;font-family:inherit}
+input[type=file]{padding:10px}
+button,.btn{display:inline-block;border:0;background:#f5c542;color:#080812;font-weight:bold;padding:12px 20px;border-radius:24px;cursor:pointer;text-decoration:none;font-family:inherit}
+button.secondary{background:transparent;color:#fff;border:1px solid #ffffff44}
+button.small{padding:7px 14px;font-size:14px}
+.status{padding:14px;border-radius:12px;background:#ffffff08;color:#ccc;margin:16px 0;display:none}
+.status.show{display:block}
+.status.error{color:#ffb5b5;background:rgba(200,50,50,.12)}
+.status.success{color:#baffca;background:rgba(50,200,100,.10)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card,.record{background:#12122a;border:1px solid #ffffff18;border-radius:12px;padding:16px}
+.card strong{color:#f5c542;display:block;margin-bottom:6px}
+.card span{color:#bbb;font-size:15px}
+.record{margin-bottom:12px}
+.record.final{border-color:#f5c542}
+.badge{display:inline-block;background:#f5c542;color:#080812;font-weight:bold;border-radius:12px;padding:1px 10px;font-size:12px;margin-left:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row input,.row select{width:auto;flex:1;min-width:140px}
+audio{width:100%;margin-top:10px}
+.comment{border-left:3px solid #f5c542;padding:6px 12px;margin:10px 0;background:#12122a;border-radius:0 10px 10px 0}
+.comment button{margin-right:8px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:normal}
+.check input{width:auto;margin-top:5px}
+.check .done{color:#baffca}
+footer{border-top:1px solid #ffffff18;padding:24px;text-align:center;color:#888;font-size:14px}
+.lower-third{position:sticky;bottom:0;background:#080812ee;border-top:2px solid #f5c542;padding:8px 16px;text-align:center;font-weight:bold;color:#f5c542}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">⭐ StarRise by FAM ENT</a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="ownership-vault.html">Ownership Vault</a>
+    <a href="hq.html">Headquarters</a>
+    <a href="artist-funding.html">Artist Funding</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">StarRise Project Room</div>
+    <h1>One room for everything before release.</h1>
+    <p>Every version of the song, feedback pinned to the exact second, collaborators in the room, and credits &amp; splits collected <strong>while you create</strong> — not scrambled for at the end. Hip hop and soul, built in Charlotte, owned by you.</p>
+    <p class="muted">StarRise prepares your credits, splits and release information so you can register and release cleanly. StarRise does not register your copyright, and does not register your songs with ASCAP, BMI, SESAC, The MLC or SoundExchange for you — you (or your publisher) register, and StarRise guides you through each step. Copyright belongs to you from the moment you create.</p>
+    <div class="grid">
+      <div class="card"><strong>1. Versions</strong><span>Upload each bounce, play it right here, mark the final. Downloads on or off, your call.</span></div>
+      <div class="card"><strong>2. Timestamped feedback</strong><span>Comments pinned to the second they are about, synced to the version.</span></div>
+      <div class="card"><strong>3. Credits &amp; splits</strong><span>Everyone credited, splits totaling 100%, agreed before release day.</span></div>
+      <div class="card"><strong>4. Release prep</strong><span>Checklist through cover art, distributor package, and your Ownership Vault certificate.</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Start a project</h2>
+    <p class="muted" id="account-status">Checking your StarRise account…</p>
+    <form id="project-form">
+      <label for="title">Project title</label>
+      <input id="title" required maxlength="300" placeholder="Song title">
+      <label for="artist">Artist name</label>
+      <input id="artist" required maxlength="200" placeholder="Your artist name">
+      <label for="type">Type</label>
+      <select id="type">
+        <option value="song">Song</option>
+        <option value="beat">Beat / instrumental</option>
+        <option value="ep">EP</option>
+        <option value="album">Album</option>
+        <option value="other">Other</option>
+      </select>
+      <div class="status" id="status" role="status"></div>
+      <p><button type="submit">Create project room ⭐</button></p>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Your project rooms</h2>
+    <div id="projects"><p class="muted">No project rooms yet — start your first one above.</p></div>
+  </section>
+
+  <section class="panel" id="room" hidden>
+    <h2 id="room-title"></h2>
+    <p class="muted" id="room-meta"></p>
+
+    <h3 style="color:#f5c542">Versions</h3>
+    <p class="muted">Audio plays in your browser from the file you pick. Lossless quality depends on the file you upload (WAV/FLAC) and your browser. Files stay on your device until account storage is switched on.</p>
+    <div class="row">
+      <input type="file" id="version-file" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg">
+      <input id="version-label" maxlength="120" placeholder="Label (e.g. Mix 3, Master v2)">
+      <button type="button" id="add-version">Add version</button>
+    </div>
+    <div id="versions"></div>
+    <audio id="player" controls preload="metadata"></audio>
+    <p class="muted" id="now-playing">Pick a version to play.</p>
+
+    <h3 style="color:#f5c542">Timestamped feedback</h3>
+    <div class="row">
+      <input id="comment-author" maxlength="120" placeholder="Your name">
+      <input id="comment-time" maxlength="12" placeholder="Time (1:23)">
+      <button type="button" class="secondary" id="use-current-time">Use current playback time</button>
+    </div>
+    <label for="comment-body">Comment</label>
+    <textarea id="comment-body" rows="2" placeholder="e.g. Ad-lib sits too loud here, pull it down"></textarea>
+    <p><button type="button" id="add-comment">Pin comment to this second</button></p>
+    <div id="comments"></div>
+
+    <h3 style="color:#f5c542">Collaborators</h3>
+    <div class="row">
+      <input id="collab-name" maxlength="160" placeholder="Name">
+      <input id="collab-email" type="email" maxlength="200" placeholder="Email">
+      <input id="collab-role" maxlength="120" placeholder="Role (producer, feature, engineer…)">
+      <button type="button" id="add-collab">Invite to room</button>
+    </div>
+    <p class="muted">Invites are recorded in the room. Email invitations send once account sync is switched on — until then, share the room details with your people directly.</p>
+    <div id="collaborators"></div>
+
+    <h3 style="color:#f5c542">Credits &amp; splits</h3>
+    <p class="muted">One per line: <em>Name | Role | Percent</em> — must total 100%.</p>
+    <textarea id="credits" rows="4" placeholder="Streetsoul 704 | Artist / songwriter | 50&#10;Producer Name | Producer | 50"></textarea>
+    <p class="muted" id="credits-total"></p>
+    <div class="row">
+      <button type="button" id="save-credits">Save credits &amp; splits</button>
+      <button type="button" class="secondary" id="export-vault">Send credits/splits to Ownership Vault (JSON)</button>
+      <a class="btn secondary" href="ownership-vault.html" style="background:transparent;color:#fff;border:1px solid #ffffff44">Open Ownership Vault</a>
+    </div>
+
+    <h3 style="color:#f5c542">Release-prep checklist</h3>
+    <div id="checklist"></div>
+    <p class="muted">When every box is checked, your release package is ready for your distributor upload and your registration steps with your PRO (ASCAP/BMI/SESAC), The MLC and SoundExchange — StarRise prepares the information, you register in your own accounts so ownership and control stay with you.</p>
+  </section>
+</main>
+<footer>
+  Fam Entertainment LLC | StarRise · Charlotte, NC · starrisebyfament.com<br>
+  Everybody Eats. Every Talent Deserves a Chance.
+</footer>
+<div class="lower-third">starrisebyfament.com</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="css/project-room.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Room = window.StarRiseProjectRoom;
+  var SUPABASE_URL = 'https://rcnikxotdalxtuvpmlvm.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_VVprrzpACjd89clo0tFs4Q_VAKVL3GN';
+
+  var projects = Room.loadLocal();
+  var activeId = null;
+  var objectUrls = {}; // versionId -> object URL (this session only)
+  var currentVersionId = null;
+  var supabaseClient = null;
+  var currentUser = null;
+
+  var statusBox = document.getElementById('status');
+  var accountStatus = document.getElementById('account-status');
+  var player = document.getElementById('player');
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function showStatus(msg, kind) {
+    statusBox.textContent = msg;
+    statusBox.className = 'status show' + (kind ? ' ' + kind : '');
+  }
+  function active() {
+    return projects.filter(function (p) { return p.id === activeId; })[0] || null;
+  }
+  function persist() { Room.saveLocal(projects); }
+
+  function storageLabel(p) {
+    return p.storage === 'supabase'
+      ? 'Saved to your StarRise account'
+      : 'Saved on this device';
+  }
+
+  function renderProjects() {
+    var el = document.getElementById('projects');
+    if (!projects.length) {
+      el.innerHTML = '<p class="muted">No project rooms yet — start your first one above.</p>';
+      return;
+    }
+    el.innerHTML = projects.map(function (p) {
+      var check = Room.releaseChecklist(p);
+      return '<div class="record"><h3>' + esc(p.title) + '</h3>' +
+        '<div class="muted">' + esc(p.artist_name) + ' · ' + esc(p.project_type) +
+        ' · ' + p.versions.length + ' version(s) · ' + p.comments.length +
+        ' comment(s) · release prep ' + check.done + '/' + check.total +
+        '<br>' + storageLabel(p) + '</div>' +
+        '<div class="row"><button type="button" class="small" data-open="' +
+        esc(p.id) + '">Open room</button></div></div>';
+    }).join('');
+    el.querySelectorAll('[data-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeId = btn.getAttribute('data-open');
+        renderRoom();
+        document.getElementById('room').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  }
+
+  function renderRoom() {
+    var p = active();
+    var room = document.getElementById('room');
+    if (!p) { room.hidden = true; return; }
+    room.hidden = false;
+    document.getElementById('room-title').textContent = p.title;
+    document.getElementById('room-meta').textContent =
+      p.artist_name + ' · ' + p.project_type + ' · created ' +
+      new Date(p.created_at).toLocaleString() + ' · ' + storageLabel(p);
+
+    var versionsEl = document.getElementById('versions');
+    var versions = Room.sortVersions(p.versions);
+    versionsEl.innerHTML = versions.length ? versions.map(function (v) {
+      return '<div class="record' + (v.is_final ? ' final' : '') + '"><h3>' +
+        esc(v.label) + (v.is_final ? '<span class="badge">FINAL</span>' : '') + '</h3>' +
+        '<div class="muted">' + esc(v.file_name || 'No file attached this session') +
+        ' · ' + new Date(v.created_at).toLocaleString() +
+        ' · downloads ' + (v.downloads_enabled ? 'on' : 'off') + '</div>' +
+        '<div class="row">' +
+        '<button type="button" class="small" data-play="' + esc(v.id) + '">Play</button>' +
+        '<button type="button" class="small secondary" data-final="' + esc(v.id) + '">Mark final</button>' +
+        '<button type="button" class="small secondary" data-downloads="' + esc(v.id) + '">' +
+        (v.downloads_enabled ? 'Turn downloads off' : 'Turn downloads on') + '</button>' +
+        (v.downloads_enabled && objectUrls[v.id]
+          ? '<a class="btn small" href="' + objectUrls[v.id] + '" download="' +
+            esc(v.file_name || 'version') + '">Download</a>' : '') +
+        '</div></div>';
+    }).join('') : '<p class="muted">No versions yet — add your first bounce above.</p>';
+
+    versionsEl.querySelectorAll('[data-play]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-play');
+        var v = p.versions.filter(function (x) { return x.id === id; })[0];
+        currentVersionId = id;
+        if (objectUrls[id]) {
+          player.src = objectUrls[id];
+          player.play();
+          document.getElementById('now-playing').textContent =
+            'Now playing: ' + v.label + ' (' + (v.file_name || '') + ')';
+        } else {
+          document.getElementById('now-playing').textContent =
+            'That version was added in an earlier session — re-pick the file to play it here. ' +
+            'Account audio storage arrives with the next deploy.';
+        }
+        renderComments();
+      });
+    });
+    versionsEl.querySelectorAll('[data-final]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        Room.markFinalVersion(p, btn.getAttribute('data-final'));
+        persist(); renderRoom(); renderProjects();
+      });
+    });
+    versionsEl.querySelectorAll('[data-downloads]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var v = p.versions.filter(function (x) {
+          return x.id === btn.getAttribute('data-downloads');
+        })[0];
+        if (v) v.downloads_enabled = !v.downloads_enabled;
+        persist(); renderRoom();
+      });
+    });
+
+    renderComments();
+
+    var collabEl = document.getElementById('collaborators');
+    collabEl.innerHTML = p.collaborators.length ? p.collaborators.map(function (c) {
+      return '<div class="record"><h3>' + esc(c.name) + '</h3><div class="muted">' +
+        esc(c.role || 'Collaborator') + (c.email ? ' · ' + esc(c.email) : '') +
+        '</div></div>';
+    }).join('') : '<p class="muted">No collaborators yet.</p>';
+
+    var creditsEl = document.getElementById('credits');
+    creditsEl.value = (p.credits || []).map(function (c) {
+      return c.name + ' | ' + (c.role || '') + ' | ' + c.percent;
+    }).join('\n');
+    updateCreditsTotal();
+
+    var check = Room.releaseChecklist(p);
+    var manual = { splits_agreed: 1, cover_art: 1, distributor_package: 1, vault_certificate: 1 };
+    document.getElementById('checklist').innerHTML = check.items.map(function (item) {
+      if (manual[item.key]) {
+        return '<label class="check"><input type="checkbox" data-check="' + item.key + '"' +
+          (item.done ? ' checked' : '') + '><span class="' + (item.done ? 'done' : '') +
+          '">' + esc(item.label) + '</span></label>';
+      }
+      return '<label class="check"><input type="checkbox" disabled' +
+        (item.done ? ' checked' : '') + '><span class="' + (item.done ? 'done' : '') +
+        '">' + esc(item.label) + ' (automatic)</span></label>';
+    }).join('') +
+      '<p class="muted">Release prep: ' + check.done + ' of ' + check.total +
+      (check.ready ? ' — ready to release ⭐' : '') + '</p>';
+    document.querySelectorAll('[data-check]').forEach(function (box) {
+      box.addEventListener('change', function () {
+        p.checklist[box.getAttribute('data-check')] = box.checked;
+        persist(); renderRoom(); renderProjects();
+      });
+    });
+  }
+
+  function renderComments() {
+    var p = active();
+    if (!p) return;
+    var comments = Room.sortComments(p.comments.filter(function (c) {
+      return !currentVersionId || c.version_id === currentVersionId || !c.version_id;
+    }));
+    var el = document.getElementById('comments');
+    el.innerHTML = comments.length ? comments.map(function (c) {
+      return '<div class="comment"><button type="button" class="small" data-seek="' +
+        c.timestamp_seconds + '">' + Room.formatTimestamp(c.timestamp_seconds) +
+        '</button><strong>' + esc(c.author) + '</strong> — ' + esc(c.body) +
+        '<div class="muted">' + new Date(c.created_at).toLocaleString() + '</div></div>';
+    }).join('') : '<p class="muted">No feedback yet on this version.</p>';
+    el.querySelectorAll('[data-seek]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        player.currentTime = Number(btn.getAttribute('data-seek'));
+        player.play();
+      });
+    });
+  }
+
+  function parseCredits(text) {
+    return String(text || '').split(/\n+/).map(function (line) {
+      var parts = line.split('|').map(function (s) { return s.trim(); });
+      if (!parts[0]) return null;
+      var percent = Number(String(parts[2] || '').replace('%', ''));
+      return { name: parts[0], role: parts[1] || '', percent: isFinite(percent) ? percent : null };
+    }).filter(Boolean);
+  }
+
+  function updateCreditsTotal() {
+    var credits = parseCredits(document.getElementById('credits').value);
+    var total = Room.splitsTotal(credits);
+    document.getElementById('credits-total').textContent = credits.length
+      ? 'Splits total: ' + (Math.round(total * 100) / 100) + '% of 100%'
+      : '';
+  }
+  document.getElementById('credits').addEventListener('input', updateCreditsTotal);
+
+  document.getElementById('project-form').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var p = Room.createProject({
+      title: document.getElementById('title').value,
+      artistName: document.getElementById('artist').value,
+      projectType: document.getElementById('type').value
+    });
+    if (!p.title || !p.artist_name) {
+      showStatus('Give the project a title and artist name.', 'error');
+      return;
+    }
+    if (supabaseClient && currentUser) {
+      try {
+        var insert = await supabaseClient.from('project_rooms').insert({
+          id: p.id.length === 36 ? p.id : undefined,
+          owner_id: currentUser.id,
+          title: p.title,
+          project_type: p.project_type,
+          artist_name: p.artist_name,
+          credits: p.credits,
+          checklist: p.checklist
+        }).select().single();
+        if (!insert.error && insert.data) {
+          p.id = insert.data.id;
+          p.storage = 'supabase';
+        }
+      } catch (e) { /* local fallback below */ }
+    }
+    projects.unshift(p);
+    activeId = p.id;
+    persist(); renderProjects(); renderRoom();
+    showStatus('⭐ Project room created — ' + storageLabel(p).toLowerCase() + '.', 'success');
+    event.target.reset();
+  });
+
+  document.getElementById('add-version').addEventListener('click', function () {
+    var p = active(); if (!p) return;
+    var file = document.getElementById('version-file').files[0];
+    if (!file) { showStatus('Pick the audio file for this version first.', 'error'); return; }
+    var v = Room.addVersion(p, {
+      label: document.getElementById('version-label').value,
+      fileName: file.name, fileSize: file.size, fileType: file.type
+    });
+    objectUrls[v.id] = URL.createObjectURL(file);
+    currentVersionId = v.id;
+    persist(); renderRoom(); renderProjects();
+    document.getElementById('version-label').value = '';
+  });
+
+  document.getElementById('use-current-time').addEventListener('click', function () {
+    document.getElementById('comment-time').value =
+      Room.formatTimestamp(player.currentTime || 0);
+  });
+
+  document.getElementById('add-comment').addEventListener('click', function () {
+    var p = active(); if (!p) return;
+    var comment = Room.addComment(p, {
+      versionId: currentVersionId,
+      timestamp: document.getElementById('comment-time').value ||
+        Room.formatTimestamp(player.currentTime || 0),
+      author: document.getElementById('comment-author').value || p.artist_name,
+      body: document.getElementById('comment-body').value
+    });
+    if (!comment) {
+      showStatus('Add a comment and a valid time like 1:23.', 'error');
+      return;
+    }
+    document.getElementById('comment-body').value = '';
+    persist(); renderComments(); renderProjects();
+  });
+
+  document.getElementById('add-collab').addEventListener('click', function () {
+    var p = active(); if (!p) return;
+    var name = document.getElementById('collab-name').value.trim();
+    if (!name) { showStatus('Give the collaborator a name.', 'error'); return; }
+    p.collaborators.push({
+      name: name,
+      email: document.getElementById('collab-email').value.trim(),
+      role: document.getElementById('collab-role').value.trim(),
+      invited_at: new Date().toISOString()
+    });
+    persist(); renderRoom();
+  });
+
+  document.getElementById('save-credits').addEventListener('click', function () {
+    var p = active(); if (!p) return;
+    var credits = parseCredits(document.getElementById('credits').value);
+    var errors = Room.validateCredits(credits);
+    if (errors.length) { showStatus(errors.join(' '), 'error'); return; }
+    p.credits = credits;
+    persist(); renderRoom(); renderProjects();
+    showStatus('Credits & splits saved — totaling 100%.', 'success');
+  });
+
+  document.getElementById('export-vault').addEventListener('click', function () {
+    var p = active(); if (!p) return;
+    var credits = parseCredits(document.getElementById('credits').value);
+    if (credits.length) p.credits = credits;
+    var data = Room.vaultExport(p);
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = p.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-credits-splits.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    showStatus('Credits/splits exported. Open the Ownership Vault to vault the final file with these splits.', 'success');
+  });
+
+  async function initAccount() {
+    if (!window.supabase) {
+      accountStatus.textContent = 'Project rooms will save on this device. Sign in on your dashboard to save them to your StarRise account.';
+      return;
+    }
+    try {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      var session = await supabaseClient.auth.getSession();
+      currentUser = session.data && session.data.session ? session.data.session.user : null;
+      accountStatus.innerHTML = currentUser
+        ? 'Signed in — new project rooms save to your StarRise account.'
+        : 'You can build right now — rooms save on this device. ' +
+          '<a href="dashboard.html" style="color:#f5c542">Sign in on your dashboard</a> ' +
+          'to save them to your StarRise account instead.';
+    } catch (e) {
+      accountStatus.textContent = 'Project rooms will save on this device.';
+    }
+  }
+
+  renderProjects();
+  initAccount();
+})();
+</script>
+</body>
+</html>

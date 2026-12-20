@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artist Ownership Vault | StarRise</title>
+<meta name="description" content="Every artist who joins StarRise keeps 100% ownership. Create or upload your work and StarRise automatically vaults timestamped proof — fingerprint, ownership and splits on record, certificate you keep.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#080812;color:#fff;min-height:100vh;line-height:1.6}
+header{padding:18px 24px;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:bold}
+nav{display:flex;gap:14px;flex-wrap:wrap}
+nav a{color:#bbb}
+nav a:hover{color:#fff}
+main{width:min(950px,calc(100% - 30px));margin:30px auto 60px}
+.hero,.panel{border:1px solid #ffffff18;border-radius:20px;background:#ffffff08;padding:25px;margin-bottom:20px}
+.hero{border-color:#f5c54266}
+.eyebrow{color:#f5c542;font-weight:bold;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+h1{font-size:36px;line-height:1.15;margin:10px 0}
+h2{color:#f5c542}
+.muted{color:#aaa}
+label{display:block;font-weight:bold;margin:16px 0 6px}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #ffffff33;background:#12122a;color:#fff;font-family:inherit}
+input[type=file]{padding:10px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:18px 0;font-weight:normal}
+.check input{width:auto;margin-top:5px}
+button,.btn{display:inline-block;border:0;background:#f5c542;color:#080812;font-weight:bold;padding:12px 20px;border-radius:24px;cursor:pointer;text-decoration:none;font-family:inherit}
+button.secondary{background:transparent;color:#fff;border:1px solid #ffffff44}
+button:disabled{opacity:.5;cursor:wait}
+.status{padding:14px;border-radius:12px;background:#ffffff08;color:#ccc;margin:16px 0;display:none}
+.status.show{display:block}
+.status.error{color:#ffb5b5;background:rgba(200,50,50,.12)}
+.status.success{color:#baffca;background:rgba(50,200,100,.10)}
+.fingerprint{word-break:break-all;font-family:monospace;font-size:13px;color:#f5c542}
+.record{border:1px solid #ffffff18;border-radius:14px;padding:16px;margin-bottom:12px;background:#12122a}
+.record h3{margin:0 0 4px}
+.record .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.record .actions input[type=file]{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:#12122a;border:1px solid #ffffff18;border-radius:12px;padding:16px}
+.card strong{color:#f5c542;display:block;margin-bottom:6px}
+.card span{color:#bbb;font-size:15px}
+footer{border-top:1px solid #ffffff18;padding:24px;text-align:center;color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">⭐ StarRise by FAM ENT</a>
+  <nav>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="creator-studio.html">Creator Studio</a>
+    <a href="hq.html">Headquarters</a>
+    <a href="artist-funding.html">Artist Funding</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="eyebrow">Artist Ownership Vault</div>
+    <h1>Your work. Your ownership. Proof from day one.</h1>
+    <p>Every artist who joins StarRise keeps <strong>100% ownership</strong> of their work. Whether you create it in the studio or upload music you made elsewhere, StarRise automatically vaults timestamped proof: a digital fingerprint of the file, your ownership and splits on record, and a certificate you keep.</p>
+    <p class="muted">Copyright belongs to you from the moment you create. The Vault is your proof — it is not a government Copyright Office registration, and we'll guide you through that step at copyright.gov when you're ready for it. Your file is fingerprinted right here in your browser; it never has to leave your device to be protected.</p>
+    <div class="grid">
+      <div class="card"><strong>1. Create or upload</strong><span>Pick the song, beat, lyrics, cover art, or video file — or register a work you made in StarRise.</span></div>
+      <div class="card"><strong>2. Automatic fingerprint</strong><span>We compute a SHA-256 fingerprint and timestamp it with your ownership declaration and splits.</span></div>
+      <div class="card"><strong>3. Keep your certificate</strong><span>Download or print your proof certificate. Re-verify any file against your record anytime.</span></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Protect a work</h2>
+    <p class="muted" id="account-status">Checking your StarRise account…</p>
+    <form id="vault-form">
+      <label for="source">Where was this work made?</label>
+      <select id="source">
+        <option value="uploaded_file">I made it outside StarRise — uploading / registering the file</option>
+        <option value="created_in_starrise">I created it in StarRise (studio export, beat, cover art…)</option>
+      </select>
+
+      <label for="file">The file (audio, art, lyrics, document — fingerprinted on your device, not uploaded)</label>
+      <input id="file" type="file">
+      <p class="muted" id="fingerprint-line" hidden>SHA-256 fingerprint: <span class="fingerprint" id="fingerprint"></span></p>
+
+      <label for="title">Title</label>
+      <input id="title" required maxlength="300" placeholder="Song / work title">
+
+      <label for="work-type">Work type</label>
+      <select id="work-type">
+        <option value="song">Song</option>
+        <option value="beat">Beat / instrumental</option>
+        <option value="lyrics">Lyrics</option>
+        <option value="cover_art">Cover art</option>
+        <option value="video">Video</option>
+        <option value="document">Document</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="creator">Creator / artist name</label>
+      <input id="creator" required maxlength="200" placeholder="Your artist name">
+
+      <label for="splits">Collaborators &amp; splits (optional — must add up to 100%)</label>
+      <textarea id="splits" rows="3" placeholder="Example:&#10;Streetsoul 704 50&#10;Producer Name 50"></textarea>
+
+      <label for="creation-date">Creation date (optional)</label>
+      <input id="creation-date" type="date">
+
+      <label class="check">
+        <input id="declare" type="checkbox">
+        <span>I declare this work is mine (with the collaborators and splits listed above), and I understand this creates a timestamped StarRise proof record — not a government Copyright Office registration. I keep 100% of my ownership.</span>
+      </label>
+
+      <div class="status" id="status" role="status"></div>
+      <button type="submit" id="submit">Vault this work ⭐</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Your vault</h2>
+    <p class="muted">Works you've protected. Download a certificate again anytime, or pick the original file to verify it still matches its fingerprint.</p>
+    <div id="records"><p class="muted">No vault records yet — protect your first work above.</p></div>
+  </section>
+</main>
+<footer>
+  Fam Entertainment LLC | StarRise · Charlotte, NC · starrisebyfament.com<br>
+  Everybody Eats. Every Talent Deserves a Chance.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="css/ownership-vault.js"></script>
+<script>
+(function () {
+  'use strict';
+  var Vault = window.StarRiseOwnershipVault;
+  var SUPABASE_URL = 'https://rcnikxotdalxtuvpmlvm.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_VVprrzpACjd89clo0tFs4Q_VAKVL3GN';
+
+  var statusBox = document.getElementById('status');
+  var accountStatus = document.getElementById('account-status');
+  var fileInput = document.getElementById('file');
+  var fingerprintLine = document.getElementById('fingerprint-line');
+  var fingerprintEl = document.getElementById('fingerprint');
+  var recordsEl = document.getElementById('records');
+  var submitBtn = document.getElementById('submit');
+
+  var supabaseClient = null;
+  var currentUser = null;
+  var currentFingerprint = '';
+  var currentFile = null;
+  var records = Vault.loadLocal();
+
+  function showStatus(message, kind) {
+    statusBox.textContent = message;
+    statusBox.className = 'status show' + (kind ? ' ' + kind : '');
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function download(name, content, type) {
+    var blob = new Blob([content], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function renderRecords() {
+    if (!records.length) {
+      recordsEl.innerHTML = '<p class="muted">No vault records yet — protect your first work above.</p>';
+      return;
+    }
+    recordsEl.innerHTML = records.map(function (r, i) {
+      return '<div class="record"><h3>' + esc(r.title) + '</h3>' +
+        '<div class="muted">' + esc(r.creator_name) + ' · ' + esc(r.work_type) + ' · ' +
+        esc(new Date(r.vaulted_at).toLocaleString()) + '<br>' +
+        esc(r.certificate_id) + ' · ' +
+        (r.storage === 'supabase' ? 'Saved to your StarRise account' : 'Saved on this device') +
+        '<br><span class="fingerprint">' + esc(r.fingerprint_sha256) + '</span></div>' +
+        '<div class="actions">' +
+        '<button type="button" class="secondary" data-cert="' + i + '">Download certificate</button>' +
+        '<label style="margin:0">Verify file <input type="file" data-verify="' + i + '"></label>' +
+        '<span class="muted" data-verify-result="' + i + '"></span>' +
+        '</div></div>';
+    }).join('');
+
+    recordsEl.querySelectorAll('[data-cert]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var r = records[Number(btn.getAttribute('data-cert'))];
+        download(r.certificate_id + '.html', Vault.certificateHtml(r), 'text/html');
+      });
+    });
+    recordsEl.querySelectorAll('[data-verify]').forEach(function (input) {
+      input.addEventListener('change', async function () {
+        var i = Number(input.getAttribute('data-verify'));
+        var out = recordsEl.querySelector('[data-verify-result="' + i + '"]');
+        if (!input.files[0]) return;
+        out.textContent = 'Fingerprinting…';
+        try {
+          var hash = await Vault.hashFile(input.files[0]);
+          out.textContent = hash === records[i].fingerprint_sha256
+            ? '✅ Match — this is the exact file vaulted on ' +
+              new Date(records[i].vaulted_at).toLocaleString() + '.'
+            : '⚠️ No match — this file differs from the vaulted original.';
+        } catch (e) {
+          out.textContent = 'Could not fingerprint that file in this browser.';
+        }
+      });
+    });
+  }
+
+  fileInput.addEventListener('change', async function () {
+    currentFile = fileInput.files[0] || null;
+    currentFingerprint = '';
+    fingerprintLine.hidden = true;
+    if (!currentFile) return;
+    showStatus('Fingerprinting ' + currentFile.name + ' on your device…');
+    try {
+      currentFingerprint = await Vault.hashFile(currentFile);
+      fingerprintEl.textContent = currentFingerprint;
+      fingerprintLine.hidden = false;
+      var titleInput = document.getElementById('title');
+      if (!titleInput.value) {
+        titleInput.value = currentFile.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+      }
+      showStatus('Fingerprint ready. Your file stayed on your device.', 'success');
+    } catch (e) {
+      showStatus('This browser could not fingerprint that file. Try a current Chrome, Edge, Firefox, or Safari.', 'error');
+    }
+  });
+
+  async function initAccount() {
+    if (!window.supabase) {
+      accountStatus.textContent = 'Vault records will save on this device. Sign in on your dashboard to save them to your StarRise account.';
+      return;
+    }
+    try {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      var session = await supabaseClient.auth.getSession();
+      currentUser = session.data && session.data.session ? session.data.session.user : null;
+      if (currentUser) {
+        accountStatus.textContent = 'Signed in — new vault records save to your StarRise account.';
+        var result = await supabaseClient
+          .from('ownership_vault')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!result.error && result.data && result.data.length) {
+          var remote = result.data.map(function (row) {
+            return Object.assign({}, row, { storage: 'supabase' });
+          });
+          var seen = {};
+          records = remote.concat(records.filter(function (r) {
+            return !remote.some(function (x) { return x.certificate_id === r.certificate_id; });
+          }));
+          renderRecords();
+        }
+      } else {
+        accountStatus.innerHTML = 'You can vault right now — records save on this device. ' +
+          '<a href="dashboard.html" style="color:#f5c542">Sign in on your dashboard</a> ' +
+          'to save them to your StarRise account instead.';
+      }
+    } catch (e) {
+      accountStatus.textContent = 'Vault records will save on this device.';
+    }
+  }
+
+  document.getElementById('vault-form').addEventListener('submit', async function (event) {
+    event.preventDefault();
+    var record = Vault.buildRecord({
+      title: document.getElementById('title').value,
+      workType: document.getElementById('work-type').value,
+      source: document.getElementById('source').value,
+      creatorName: document.getElementById('creator').value,
+      splitsText: document.getElementById('splits').value,
+      creationDate: document.getElementById('creation-date').value || null,
+      fileName: currentFile ? currentFile.name : null,
+      fileSize: currentFile ? currentFile.size : null,
+      fileType: currentFile ? currentFile.type : null,
+      fingerprint: currentFingerprint,
+      ownershipDeclared: document.getElementById('declare').checked,
+      storage: 'local'
+    });
+    var errors = Vault.validateRecord(record);
+    if (errors.length) { showStatus(errors.join(' '), 'error'); return; }
+
+    submitBtn.disabled = true;
+    try {
+      if (supabaseClient && currentUser) {
+        var insert = await supabaseClient.from('ownership_vault').insert({
+          user_id: currentUser.id,
+          certificate_id: record.certificate_id,
+          title: record.title,
+          work_type: record.work_type,
+          source: record.source,
+          creator_name: record.creator_name,
+          collaborators: record.collaborators,
+          creation_date: record.creation_date,
+          file_name: record.file_name,
+          file_size: record.file_size,
+          file_type: record.file_type,
+          fingerprint_sha256: record.fingerprint_sha256,
+          ownership_declared: true,
+          vaulted_at: record.vaulted_at
+        });
+        if (!insert.error) record.storage = 'supabase';
+      }
+      records = Vault.saveLocal(record);
+      if (record.storage === 'supabase') {
+        records = [record].concat(records.filter(function (r) {
+          return r.certificate_id !== record.certificate_id;
+        }));
+      }
+      renderRecords();
+      download(record.certificate_id + '.html', Vault.certificateHtml(record), 'text/html');
+      showStatus('⭐ Vaulted. Certificate ' + record.certificate_id + ' downloaded — ' +
+        (record.storage === 'supabase'
+          ? 'record saved to your StarRise account.'
+          : 'record saved on this device. Sign in to save future records to your account.'),
+        'success');
+      event.target.reset();
+      currentFile = null; currentFingerprint = ''; fingerprintLine.hidden = true;
+    } catch (e) {
+      showStatus('Something went wrong vaulting that work. Your file was not uploaded anywhere — try again.', 'error');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  renderRecords();
+  initAccount();
+})();
+</script>
+</body>
+</html>
