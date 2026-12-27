@@ -104,5 +104,36 @@
   <dialog id="libraryDialog" aria-labelledby="libraryTitle"><div class="dialog-heading"><div><p class="eyebrow">This browser</p><h2 id="libraryTitle">Your projects</h2></div><button class="button quiet" type="button" id="closeLibrary">Close</button></div><label class="trash-toggle"><input id="showArchived" type="checkbox"> Show projects in trash</label><div id="projectList" class="project-list"></div><p class="small muted">Moving a project to trash keeps it here so you can restore it. Backups are separate files on your device.</p></dialog>
   <dialog id="confirmDialog" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="confirmDescription"></p><div class="actions"><button class="button primary" type="button" id="confirmYes">Continue</button><button class="button quiet" type="button" id="confirmNo">Cancel</button></div></dialog>
   <dialog id="copyDialog" aria-labelledby="copyTitle"><h2 id="copyTitle">Copy your work</h2><p>Use your device's Copy command on the selected text, or close this and export a file.</p><label for="copyText">Full creation</label><textarea id="copyText" rows="10" readonly></textarea><button class="button primary" type="button" id="closeCopy">Back to studio</button></dialog>
+
+<!-- StarRise package gate 2026-12-27 -->
+<style>
+#sr-gate{position:fixed;inset:0;z-index:99999;background:rgba(5,5,16,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif;color:#fff}
+#sr-gate .card{max-width:760px;width:100%;background:linear-gradient(145deg,#17122e,#0b0b17);border:1px solid #f5c54266;border-radius:24px;padding:28px;box-shadow:0 24px 80px #000}
+#sr-gate h2{margin:0 0 8px;font-size:clamp(28px,5vw,44px)} #sr-gate .gold{color:#f5c542}
+#sr-gate .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+#sr-gate a.pkg{display:block;background:#ffffff12;border:1px solid #ffffff2a;border-radius:16px;padding:16px;color:#fff;text-decoration:none}
+#sr-gate a.pkg:hover{border-color:#f5c542} #sr-gate .price{font-size:26px;font-weight:800;color:#f5c542}
+#sr-gate .free{opacity:.85;line-height:1.6} #sr-gate .free a{color:#f5c542}
+#sr-gate .btn{display:inline-block;background:#f5c542;color:#111;font-weight:800;padding:14px 20px;border-radius:999px;text-decoration:none;margin:8px 8px 0 0}
+#sr-gate .ghost{background:transparent;color:#fff;border:1px solid #ffffff55}
+</style>
+<div id="sr-gate" role="dialog" aria-modal="true" aria-label="StarRise package required">
+ <div class="card">
+  <div class="gold" style="font-weight:800;letter-spacing:.12em">STARRise PREMIUM PREVIEW</div>
+  <h2>Creator Studio is for package members.</h2>
+  <p>Preview what StarRise offers free. Full premium tools and services unlock with a StarRise package — payment available now.</p>
+  <div class="grid">
+   <a class="pkg" href="https://famentertainment-store.myshopify.com/products/charlotte-artist-starter-kit"><div>Charlotte Artist Starter Kit</div><div class="price">$19</div><div>Start here →</div></a>
+   <a class="pkg" href="https://famentertainment-store.myshopify.com/products/starrise-starter-promo-package"><div>Starter Promo</div><div class="price">$49</div><div>Shop package →</div></a>
+   <a class="pkg" href="https://famentertainment-store.myshopify.com/products/starrise-artist-launch-package"><div>Artist Launch</div><div class="price">$149</div><div>Shop package →</div></a>
+   <a class="pkg" href="https://famentertainment-store.myshopify.com/products/starrise-release-week-package"><div>Release Week</div><div class="price">$299</div><div>Shop package →</div></a>
+  </div>
+  <a class="btn" href="https://famentertainment-store.myshopify.com/">Shop all packages $19–$299</a>
+  <a class="btn ghost" href="mailto:streetsoul8316@gmail.com?subject=StarRise%20package%20access%20verification&body=I%20purchased%20a%20StarRise%20package.%20My%20order%20email%20and%20order%20number%20are%3A">Already purchased? Verify access</a>
+  <p class="free">Free basics stay open: <a href="index.html">Home</a> · <a href="community.html">Community</a> · <a href="eats.html">Eats preview</a> · <a href="packages.html">Packages</a></p>
+  <p class="free">After purchase, access is verified from your order email/number and premium service delivery begins. Everybody Eats. Every Talent Deserves a Chance.</p>
+ </div>
+</div>
+<script>document.documentElement.style.overflow='hidden';</script>
 </body>
 </html>
