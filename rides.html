@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarRise Community Rides | Riders Pay $0 When Covered</title>
+<meta name="description" content="StarRise Community Rides — planned scheduled rides to work, appointments and essential trips in Concord, Kannapolis, Charlotte and surrounding areas. Drivers get paid; covered passengers pay $0.">
+<style>
+:root{--bg:#120826;--panel:#1d0f3d;--panel2:#271457;--gold:#ffc933;--purple:#8b5cf6;--pink:#ec4899;--text:#fff;--muted:#cfc4f5;--green:#2ee6a8;--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#4c1d95,transparent),radial-gradient(800px 500px at 0 20%,#831843,transparent),var(--bg);color:var(--text)}
+a{color:var(--gold)}header{padding:18px 5vw;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.04em}.logo span{color:var(--gold)}.badge{border:1px solid var(--gold);color:var(--gold);padding:6px 12px;border-radius:999px;font-size:.85rem;font-weight:700}
+.hero{padding:34px 5vw 10px;display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;max-width:1280px;margin:auto}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:.98;margin:.2em 0}h1 .gold{color:var(--gold)}h2{font-size:clamp(1.7rem,3.5vw,2.6rem)}
+.lead{font-size:1.2rem;color:var(--muted);line-height:1.55}.cta{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.btn{background:var(--gold);color:#1a0b33;border:0;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.alt{background:transparent;color:#fff;border:1px solid var(--line)}
+.notice{background:rgba(255,201,51,.12);border:1px solid rgba(255,201,51,.5);padding:14px 16px;border-radius:14px;color:#ffe9a8;line-height:1.45}
+.phones{display:flex;gap:18px;justify-content:center;align-items:flex-end}
+.phone{width:min(300px,44vw);background:#0b0618;border:2px solid rgba(255,255,255,.25);border-radius:38px;padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.phone.small{transform:translateY(26px) scale(.94);opacity:.96}
+.screen{background:linear-gradient(180deg,#2a1660,#160a33);border-radius:28px;padding:18px;min-height:520px}
+.screen h3{margin:.2em 0 .4em;font-size:1.35rem}.screen p{color:var(--muted);line-height:1.4}
+.map{height:150px;border-radius:18px;background:linear-gradient(135deg,#312e81,#701a75);position:relative;overflow:hidden;margin:14px 0}
+.map:before,.map:after{content:"";position:absolute;background:rgba(255,255,255,.28);height:8px;border-radius:99px;transform:rotate(-18deg);width:130%;left:-15%}
+.map:before{top:48px}.map:after{top:104px;transform:rotate(14deg)}
+.pin{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--gold);border:4px solid #fff;z-index:2}.pin.a{left:38px;top:96px}.pin.b{right:42px;top:34px;background:var(--green)}
+.route{position:absolute;left:52px;top:70px;width:150px;height:44px;border-top:5px dashed var(--gold);border-radius:50%;transform:rotate(-16deg);z-index:1}
+.card{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.price{font-size:1.8rem;font-weight:900;color:var(--green)}
+.pill{display:inline-block;background:rgba(46,230,168,.16);color:var(--green);padding:4px 10px;border-radius:999px;font-weight:800;font-size:.82rem}
+.pill.gold{background:rgba(255,201,51,.16);color:var(--gold)}
+section{padding:42px 5vw;max-width:1280px;margin:auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}.tile h3{margin-top:0}.tile p{color:var(--muted);line-height:1.55}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tab{background:var(--panel2);color:#fff;border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-weight:800;cursor:pointer}.tab[aria-selected=true]{background:var(--gold);color:#1a0b33}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}.panel.active{display:block}.panel li{margin:.55em 0;color:var(--muted);line-height:1.5}.panel strong{color:#fff}
+label{display:block;font-weight:800;margin:14px 0 6px}input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:#0f0724;color:#fff;font:inherit}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:24px}.out{font-size:1.05rem;line-height:1.7;color:var(--muted)}.out b{color:#fff}
+footer{padding:34px 5vw;color:var(--muted);border-top:1px solid var(--line);line-height:1.6}
+@media(max-width:900px){.hero,.grid,.calc{grid-template-columns:1fr}.phones{flex-direction:column;align-items:center}.phone.small{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⭐ StarRise <span>Community Rides</span></div>
+  <div class="badge">BETA INTEREST — NOT OPERATING YET</div>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <div class="pill gold">Concord • Kannapolis • Charlotte + surrounding</div>
+    <h1>Drivers get paid.<br><span class="gold">Covered riders pay $0.</span></h1>
+    <p class="lead">Scheduled rides for anyone having transportation issues — work, appointments and essential trips. Government programs, employers and sponsors pay for covered trips, so the passenger does not have to.</p>
+    <div class="cta">
+      <a class="btn" href="#interest">Join the interest list</a>
+      <a class="btn alt" href="#how">How it works</a>
+    </div>
+    <div class="notice"><strong>Honest status:</strong> this is a preview of the planned service. Rides are not operating yet. Launch depends on payer contracts, commercial insurance, licensing review and screened drivers. No ride is promised until a trip is confirmed in the app.</div>
+  </div>
+
+  <div class="phones" aria-label="App preview">
+    <div class="phone">
+      <div class="screen">
+        <span class="pill">PASSENGER</span>
+        <h3>Where do you need to go?</h3>
+        <div class="map"><div class="route"></div><div class="pin a"></div><div class="pin b"></div></div>
+        <div class="card"><div class="row"><span>Pickup</span><strong>Kannapolis</strong></div><div class="row"><span>Drop-off</span><strong>Work shift</strong></div><div class="row"><span>When</span><strong>Tomorrow 6:15 AM</strong></div></div>
+        <div class="card"><div class="row"><span>Your cost</span><span class="price">$0</span></div><p>Covered by your work program / employer / sponsor when approved.</p></div>
+        <button class="btn" style="width:100%" disabled>Request covered ride</button>
+        <p style="font-size:.85rem">Preview only — requests open after launch gates pass.</p>
+      </div>
+    </div>
+    <div class="phone small">
+      <div class="screen">
+        <span class="pill gold">DRIVER</span>
+        <h3>Paid trip offer</h3>
+        <div class="map"><div class="route"></div><div class="pin a"></div><div class="pin b"></div></div>
+        <div class="card"><div class="row"><span>Trip</span><strong>8.4 miles</strong></div><div class="row"><span>Pickup window</span><strong>6:10–6:20 AM</strong></div><div class="row"><span>Passenger pays</span><strong>$0</strong></div></div>
+        <div class="card"><div class="row"><span>You earn</span><span class="price">Paid</span></div><p>Per-trip + mileage/time pay set in your driver agreement. Paid by the program, employer or sponsor — never collected from the rider.</p></div>
+        <button class="btn" style="width:100%" disabled>Accept trip</button>
+        <p style="font-size:.85rem">Licensed, screened, insured drivers only.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="how">
+  <h2>One app, three sides</h2>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-panel="passenger">🚐 Passenger</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="driver">🧑‍✈️ Driver</button>
+    <button class="tab" role="tab" aria-selected="false" data-panel="payer">🏢 Payer / Sponsor</button>
+  </div>
+  <div class="panel active" id="passenger"><ul>
+    <li><strong>Request ahead:</strong> work shifts, medical appointments, pharmacy, school/training and essential trips.</li>
+    <li><strong>Coverage check:</strong> the app matches the trip to a payer — workforce program, Medicaid NEMT broker, county service, employer, church/sponsor or small fare.</li>
+    <li><strong>$0 when covered:</strong> if no payer covers a trip, the app says so plainly before booking — no surprise charge.</li>
+    <li><strong>Accessible options:</strong> wheelchair-accessible request, caregiver/companion note, pickup instructions, text updates for riders without the app.</li>
+  </ul></div>
+  <div class="panel" id="driver"><ul>
+    <li><strong>Like Uber, but scheduled:</strong> accept paid trip offers with pickup window, miles and pay shown up front.</li>
+    <li><strong>Passenger never pays you:</strong> pay comes from the program/employer/sponsor through StarRise.</li>
+    <li><strong>Requirements first:</strong> valid license, clean driving record, background check, insured vehicle, safety training; drug/alcohol program where a public contract requires it.</li>
+    <li><strong>Clear pay:</strong> per-trip base + mileage/time in a written driver agreement before the first trip.</li>
+  </ul></div>
+  <div class="panel" id="payer"><ul>
+    <li><strong>Employers:</strong> pay per seat, weekly pass or shift route — fewer no-shows, riders pay $0.</li>
+    <li><strong>Programs &amp; agencies:</strong> workforce, county, Medicaid broker and senior/disability trips under contract, with trip reporting.</li>
+    <li><strong>Sponsors &amp; churches:</strong> fund a route, a shift or a pool of essential trips for neighbors.</li>
+    <li><strong>Accountability:</strong> completed-trip records, on-time reporting and invoices tied to verified pickups/drop-offs.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Who can pay for the ride?</h2>
+  <div class="grid">
+    <div class="tile"><h3>💼 Work &amp; training</h3><p>Workforce programs, county employment transportation and employers paying for shift rides or weekly passes.</p></div>
+    <div class="tile"><h3>🏥 Appointments</h3><p>Medicaid non-emergency medical transportation through the member's health plan/broker or county DSS, plus pharmacy trips.</p></div>
+    <div class="tile"><h3>🤝 Essential trips</h3><p>Senior/disability services, county programs, churches, nonprofits and local sponsors funding neighbors who would otherwise be stuck.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Trip cost calculator <span style="color:var(--gold);font-size:1rem">(illustrative only)</span></h2>
+  <div class="calc">
+    <div>
+      <label for="miles">Trip miles</label><input id="miles" type="number" min="1" max="100" value="10">
+      <label for="riders">Riders sharing the trip</label><input id="riders" type="number" min="1" max="14" value="3">
+      <label for="rate">Illustrative payer rate per mile ($)</label><input id="rate" type="number" min="0" step="0.25" value="2.50">
+    </div>
+    <div class="out" id="calcOut" aria-live="polite"></div>
+  </div>
+  <p style="color:var(--muted)">Example math only — real rates come from signed payer contracts and driver agreements. Covered passenger cost stays $0.</p>
+</section>
+
+<section id="interest">
+  <h2>Join the interest list</h2>
+  <p class="lead">Riders, drivers, employers and sponsors: tell us what you need. This opens an email draft — nothing is booked and no payment is taken.</p>
+  <form id="interestForm">
+    <label for="kind">I am a…</label>
+    <select id="kind"><option>Rider who needs transportation</option><option>Driver interested in paid trips</option><option>Employer</option><option>Sponsor / church / nonprofit</option><option>Program / agency partner</option></select>
+    <label for="area">Area</label>
+    <select id="area"><option>Kannapolis</option><option>Concord</option><option>Charlotte</option><option>Surrounding area</option></select>
+    <label for="need">What do you need?</label>
+    <textarea id="need" rows="4" placeholder="Example: rides to a 6 AM warehouse shift, Monday–Friday"></textarea>
+    <p><button class="btn" type="submit">Draft my interest email</button></p>
+  </form>
+</section>
+</main>
+
+<footer>
+  StarRise Community Rides is a planned Fam Entertainment LLC / StarRise service for Concord, Kannapolis, Charlotte and surrounding areas.<br>
+  Everybody Eats. Every Talent Deserves a Chance. • starrisebyfament.com<br>
+  Preview page — service not operating yet; launch requires payer contracts, commercial insurance, licensing review and screened drivers.
+</footer>
+
+<script>
+document.querySelectorAll('.tab').forEach(function(t){t.addEventListener('click',function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected','false')});
+  document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active')});
+  t.setAttribute('aria-selected','true');document.getElementById(t.dataset.panel).classList.add('active');
+});});
+function calc(){
+  var m=Math.max(0,parseFloat(document.getElementById('miles').value)||0);
+  var r=Math.max(1,parseInt(document.getElementById('riders').value)||1);
+  var rate=Math.max(0,parseFloat(document.getElementById('rate').value)||0);
+  var total=m*rate, per=total/r;
+  document.getElementById('calcOut').innerHTML=
+    'Payer trip cost: <b>$'+total.toFixed(2)+'</b><br>'+
+    'Cost per rider to payer: <b>$'+per.toFixed(2)+'</b><br>'+
+    'Covered passenger pays: <b style="color:var(--green)">$0</b><br>'+
+    'Driver is paid from the payer amount under the driver agreement.';
+}
+['miles','riders','rate'].forEach(function(id){document.getElementById(id).addEventListener('input',calc)});calc();
+document.getElementById('interestForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var subject=encodeURIComponent('StarRise Community Rides interest — '+document.getElementById('kind').value);
+  var body=encodeURIComponent('Area: '+document.getElementById('area').value+'\nNeed: '+document.getElementById('need').value+'\n\nSent from the Community Rides preview page. I understand rides are not operating yet.');
+  window.location.href='mailto:streetsoul8316@gmail.com?subject='+subject+'&body='+body;
+});
+</script>
+</body>
+</html>
